@@ -1,0 +1,113 @@
+[
+  {
+    "sourceId": "lark-security",
+    "label": "v2",
+    "change": "Footer year edited, nothing else",
+    "capturedAt": null,
+    "pageHash": "ab1485151539d5ed729e5ce69be6eff12b989bd1e5c4fdc0e691be405340f51e",
+    "documentDate": null,
+    "checks": [
+      {
+        "proposalId": "lark-rest",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+        "context": "All customer files are encrypted at rest with AES-256.",
+        "before": "Encryption",
+        "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher."
+      },
+      {
+        "proposalId": "lark-transit",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "9bae7f3cb19fc40672975b254bb41be0cd223f55e2be8b7dae2f989b21b5af22",
+        "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher.",
+        "before": "All customer files are encrypted at rest with AES-256.",
+        "after": "Backups"
+      },
+      {
+        "proposalId": "lark-backup",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+        "context": "Customer data backups are retained for 30 days.",
+        "before": "Backups",
+        "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+      }
+    ]
+  },
+  {
+    "sourceId": "lark-security",
+    "label": "v3",
+    "change": "A qualifier added next to the cited transit sentence",
+    "capturedAt": null,
+    "pageHash": "f3dc299cae725023e0d6cf1f5a24b9ff2c54dd03395b985fb80732101e32c7a1",
+    "documentDate": null,
+    "checks": [
+      {
+        "proposalId": "lark-rest",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+        "context": "All customer files are encrypted at rest with AES-256.",
+        "before": "Encryption",
+        "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher. Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired."
+      },
+      {
+        "proposalId": "lark-transit",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "e5390f1139439c2a1d13a3f6faf2276ffda26958c5b31f114dae685e270fa746",
+        "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher. Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired.",
+        "before": "All customer files are encrypted at rest with AES-256.",
+        "after": "Backups"
+      },
+      {
+        "proposalId": "lark-backup",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+        "context": "Customer data backups are retained for 30 days.",
+        "before": "Backups",
+        "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+      }
+    ]
+  },
+  {
+    "sourceId": "lark-security",
+    "label": "v4",
+    "change": "Cited transit sentence removed (test only)",
+    "capturedAt": null,
+    "pageHash": "8be7a72275695e950fccf1c0a61dc54fd8ec7fa83e85a0ca2c8422f909fca731",
+    "documentDate": null,
+    "checks": [
+      {
+        "proposalId": "lark-rest",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+        "context": "All customer files are encrypted at rest with AES-256.",
+        "before": "Encryption",
+        "after": "Data in transit is protected with modern encryption."
+      },
+      {
+        "proposalId": "lark-transit",
+        "citationIndex": 0,
+        "excerptFound": false,
+        "contextHash": null,
+        "context": null,
+        "before": null,
+        "after": null
+      },
+      {
+        "proposalId": "lark-backup",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+        "context": "Customer data backups are retained for 30 days.",
+        "before": "Backups",
+        "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+      }
+    ]
+  }
+]
