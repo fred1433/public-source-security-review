@@ -4,40 +4,50 @@
     <p class="deck">Each proposed answer sits beside the sentence it rests on, quoted from the vendor’s own public pages. What those pages do not settle stays with the analyst.</p>
   </div>
   @if (view(); as v) {
-    <nav class="vendors" aria-label="Vendor">
-      @for (vd of v.vendors; track vd.id) {
-        <button type="button" class="vendor" [class.on]="vd.id === vendorId()" [attr.aria-pressed]="vd.id === vendorId()" (click)="pickVendor(vd.id)">
-          {{ vd.name }}@if (vd.simulated) {<span class="fict">fictional</span>}
-        </button>
-      }
-    </nav>
+    <div class="masthead-side">
+      <nav class="vendors" aria-label="Vendor">
+        @for (vd of v.vendors; track vd.id) {
+          <button type="button" class="vendor" [class.on]="vd.id === vendorId()" [attr.aria-pressed]="vd.id === vendorId()" (click)="pickVendor(vd.id)">
+            {{ vd.name }}@if (vd.simulated) {<span class="fict">fictional</span>}
+          </button>
+        }
+      </nav>
+      <button type="button" class="try" (click)="trySimulation()"><span class="try-main">Simulate a source change</span> <span class="try-sub">on a fictional vendor’s stored pages</span></button>
+    </div>
   }
   <p class="provenance">
     Recorded AI suggestions from public sources captured on 1 Dec 2026.
     @if (view()?.mode === 'api') { Review actions are live: they go through the Spring Boot API into MySQL. }
-    @else { Review actions on this page stay in this browser only; in the repository they go through Spring Boot and MySQL. }
+    @else { Review actions on this page stay in this browser; in the repository they go through Spring Boot and MySQL. }
   </p>
 </header>
 
 @if (view(); as v) {
   @if (item(); as it) {
     <main class="desk" id="review">
-      <ol class="questions" aria-label="Questions">
-        @for (q of vendorItems(); track q.proposalId; let n = $index) {
-          <li>
-            <button type="button" class="q" [class.on]="q === it" [attr.aria-current]="q === it ? 'true' : null" (click)="pickQuestion(q.questionId)">
-              <span class="q-n">{{ n + 1 }}</span>
-              <span class="q-text">{{ question(q.questionId)?.text }}</span>
-              <span class="glyph g-{{ q.status }}" [attr.title]="statusLabel[q.status]" aria-hidden="true"></span>
-              @if (q.reviewState === 'REVIEWED') { <span class="rv rv-done" title="Answer reviewed">reviewed</span> }
-              @if (q.reviewState === 'NEEDS_RE_REVIEW') { <span class="rv rv-again" title="Needs re-review">re-review</span> }
-            </button>
-          </li>
-        }
-      </ol>
+      <div class="index">
+        <ol class="questions" aria-label="Questions">
+          @for (q of vendorItems(); track q.proposalId; let n = $index) {
+            <li>
+              <button type="button" class="q" [class.on]="q === it" [attr.aria-current]="q === it ? 'true' : null" (click)="pickQuestion(q.questionId)">
+                <span class="q-n">{{ n + 1 }}</span>
+                <span class="q-text">{{ question(q.questionId)?.text }}</span>
+                <span class="glyph g-{{ q.status }}" [attr.title]="statusLabel[q.status]" aria-hidden="true"></span>
+                @if (q.reviewState === 'REVIEWED') { <span class="rv rv-done">reviewed</span> }
+                @if (q.reviewState === 'NEEDS_RE_REVIEW') { <span class="rv rv-again">re-review</span> }
+              </button>
+            </li>
+          }
+        </ol>
+        <dl class="legend" aria-label="Status marks">
+          @for (st of statusOrder; track st) {
+            <div><dt><span class="glyph g-{{ st }}" aria-hidden="true"></span></dt><dd>{{ statusLabel[st] }}</dd></div>
+          }
+        </dl>
+      </div>
 
       <div class="qnav">
-        <button type="button" (click)="step(-1)" [disabled]="position() === 0" aria-label="Previous question">Previous</button>
+        <button type="button" (click)="step(-1)" [disabled]="position() === 0" aria-label="Previous question">Prev</button>
         <label>
           <span class="sr">Question</span>
           <select (change)="pickQuestion($any($event.target).value)">
@@ -49,22 +59,132 @@
         <button type="button" (click)="step(1)" [disabled]="position() === vendorItems().length - 1" aria-label="Next question">Next</button>
       </div>
 
-      <section class="answer" aria-labelledby="q-title">
-        <p class="q-of">Question {{ position() + 1 }} of {{ vendorItems().length }}, {{ vendor()?.name }}</p>
-        <h2 id="q-title" class="question">{{ question(it.questionId)?.text }}</h2>
-        <p class="status s-{{ it.status }}"><span class="glyph g-{{ it.status }}" aria-hidden="true"></span>{{ statusLabel[it.status] }}</p>
-
-        <dl class="fields">
-          <div class="field">
-            <dt>Proposed answer</dt>
-            <dd class="proposed">
-              @if (it.answer === 'yes') { Yes } @else if (it.answer === 'no') { No } @else { <span class="none">None proposed. The analyst answers.</span> }
-            </dd>
+      <div class="dossier">
+        <section class="answer" aria-labelledby="q-title">
+          <p class="q-of">Question {{ position() + 1 }} of {{ vendorItems().length }}, {{ vendor()?.name }}</p>
+          <h2 id="q-title" class="question">{{ question(it.questionId)?.text }}</h2>
+          <div class="verdict">
+            <p class="proposed">
+              @if (it.answer === 'yes') { <span class="yes">Yes</span> } @else if (it.answer === 'no') { <span class="yes">No</span> }
+              @else { <span class="none">No answer proposed. The analyst answers.</span> }
+            </p>
+            <p class="status s-{{ it.status }}"><span class="glyph g-{{ it.status }}" aria-hidden="true"></span>{{ statusLabel[it.status] }}</p>
           </div>
-          @if (it.citations.length && it.status !== 'not_found') {
+        </section>
+
+        <section class="evidence" aria-label="Source evidence">
+          @if (nextVersion(); as nv) {
+            <div class="sim" id="sim" tabindex="-1">
+              <p>Larkfield Docs is a fictional vendor, so its page can change on demand.
+                @if (simItem()?.reviewState === 'NOT_REVIEWED') { Accept this answer first, then load the next versions: a footer edit sends nothing back, a qualifier next to the quoted sentence sends the answer back to review. }
+              </p>
+              @if (nv.next) {
+                <button type="button" class="btn ghost" [disabled]="busy()" (click)="loadNext()">Load source version {{ nv.next.label }}: {{ nv.next.change.toLowerCase() }}</button>
+              } @else {
+                <p class="sim-done">All stored versions are loaded.</p>
+              }
+              @if (versionNote()) { <p class="sim-note" role="status">{{ versionNote() }}</p> }
+            </div>
+          }
+
+          @if (it.citations.length === 0) {
+            <article class="sheet empty-sheet">
+              <div class="cited-row">
+                <div>
+                  <p class="empty-h">No sentence on the pages read for {{ vendor()?.name }} answers this question, as of 1 Dec 2026.</p>
+                  <p class="empty-sub">Only these pages were read. Another page of the vendor may answer it.</p>
+                  <ul class="read-list">
+                    @for (s of vendorSources(); track s.id) {
+                      <li>
+                        <span class="doc-title">{{ s.title }}</span>
+                        @if (s.simulated) { <span class="host">{{ host(s.url) }}, fictional</span> }
+                        @else { <a class="host" [href]="s.url" target="_blank" rel="noopener">{{ host(s.url) }}</a> }
+                      </li>
+                    }
+                  </ul>
+                </div>
+                <aside class="margin-note" aria-label="What this does not establish">
+                  <p class="mn-h">Not established</p>
+                  <p class="mn-body">{{ it.note }}</p>
+                  <p class="mn-flag">Model note, not quoted from any source</p>
+                </aside>
+              </div>
+            </article>
+          }
+
+          @for (c of it.citations; track c.index) {
+            @if (source(c.sourceId); as s) {
+              <article class="sheet" [class.conflict]="it.status === 'conflicting'">
+                <header class="sheet-head">
+                  <div class="sheet-id">
+                    <p class="doc-title">{{ s.title }}</p>
+                    @if (s.simulated) { <p class="host">{{ host(s.url) }} <span class="fict">fictional page</span></p> }
+                    @else { <a class="host" [href]="s.url" target="_blank" rel="noopener">{{ host(s.url) }}</a> }
+                    @if (latest(s).documentDate) { <p class="doc-date">{{ latest(s).documentDate }}</p> }
+                  </div>
+                  <div class="capture-stamp" aria-label="Capture record">
+                    @if (s.simulated) { <span class="cs-main">Simulated page</span> }
+                    @else { <span class="cs-main">Captured {{ day(latest(s).capturedAt) }}</span> }
+                    <span class="cs-sub">version {{ c.current.versionLabel }}, page sha-256</span>
+                    <span class="hash">{{ short(latest(s).pageHash) }}</span>
+                  </div>
+                </header>
+
+                @if (it.citations.length > 1) {
+                  <p class="cite-n">Sentence {{ c.index + 1 }} of {{ it.citations.length }}</p>
+                }
+
+                <div class="passage">
+                  @if (c.current.found) {
+                    @if (c.current.before) { <p class="ctx">{{ c.current.before }}</p> }
+                    <div class="cited-row">
+                      <p class="cited">@for (r of runsFor(c, 'current'); track $index) {@if (r.quote) {<mark [class.scoped]="r.term !== null" [class.lit]="r.term !== null && litTerm() === termKey(c, r.term)">{{ r.text }}</mark>} @else {<span>{{ r.text }}</span>}}</p>
+                      @if (c.index === 0) {
+                        <aside class="margin-note" aria-label="What this does not establish">
+                          <p class="mn-h">Not established</p>
+                          <p class="mn-body">{{ it.note }}</p>
+                          <p class="mn-flag">Model note, not quoted from any source</p>
+                        </aside>
+                      }
+                    </div>
+                    @if (c.current.after) { <p class="ctx">{{ c.current.after }}</p> }
+                  } @else {
+                    <div class="cited-row gone">
+                      <div>
+                        <p class="gone-h">The quoted sentence is no longer on this page in {{ c.current.versionLabel }}.</p>
+                        <p class="ctx">Quoted from {{ c.original.versionLabel }}: “{{ c.excerpt }}”</p>
+                      </div>
+                      @if (c.index === 0) {
+                        <aside class="margin-note" aria-label="What this does not establish">
+                          <p class="mn-h">Not established</p>
+                          <p class="mn-body">{{ it.note }}</p>
+                          <p class="mn-flag">Model note, not quoted from any source</p>
+                        </aside>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <footer class="sheet-foot">
+                  <span>Passage sha-256, with the line on each side <span class="hash">{{ short(c.current.contextHash) || 'none' }}</span></span>
+                  @if (c.current.versionLabel !== c.original.versionLabel) {
+                    @if (c.current.found && c.current.contextHash === c.original.contextHash) {
+                      <span class="same">Same passage as in {{ c.original.versionLabel }}</span>
+                    } @else {
+                      <span class="moved">Changed since {{ c.original.versionLabel }}, the version the proposal quoted</span>
+                    }
+                  }
+                </footer>
+              </article>
+            }
+          }
+        </section>
+
+        <section class="scope" aria-label="Scope of the answer">
+          @if (it.citations.length) {
             <div class="field">
-              <dt>As far as the sentence goes</dt>
-              <dd class="terms">
+              <p class="k">As far as the sentence goes</p>
+              <p class="terms">
                 @for (c of it.citations; track c.index) {
                   @for (t of c.scopeTerms; track $index; let ti = $index) {
                     <button type="button" class="term" [class.lit]="litTerm() === termKey(c, ti)"
@@ -72,179 +192,94 @@
                       (focus)="litTerm.set(termKey(c, ti))" (blur)="litTerm.set(null)">{{ t }}</button>
                   }
                 }
-              </dd>
+              </p>
             </div>
           }
           <div class="field">
-            <dt>Service</dt>
-            <dd>{{ serviceFor(it) }}</dd>
+            <p class="k">Service</p>
+            <p class="svc">{{ serviceFor(it) }}</p>
           </div>
-        </dl>
+        </section>
 
-        <div class="limits">
-          <p class="limits-h">What this does not establish</p>
-          <p class="limits-body">{{ it.note }}</p>
-          <p class="model-flag">Model note, not quoted from any source</p>
-        </div>
-      </section>
-
-      <section class="evidence" aria-label="Source evidence">
-        @if (nextVersion(); as nv) {
-          <div class="sim">
-            <p>Larkfield Docs is a fictional vendor, so its pages can change on demand.</p>
-            @if (nv.next) {
-              <button type="button" class="btn ghost" [disabled]="busy()" (click)="loadNext()">Load source version {{ nv.next.label }}: {{ nv.next.change.toLowerCase() }}</button>
-            } @else {
-              <p class="sim-done">All stored versions are loaded.</p>
-            }
-            @if (versionNote()) { <p class="sim-note" role="status">{{ versionNote() }}</p> }
+        <section class="decision" aria-label="Decision">
+          <div class="states">
+            <p><span class="k">Evidence</span>
+              @switch (it.evidenceState) {
+                @case ('CURRENT') { <span class="st st-ok">Matches loaded version</span> }
+                @case ('OUTDATED') { <span class="st st-warn">Source changed</span> }
+                @default { <span class="st st-none">No public statement</span> }
+              }
+            </p>
+            <p><span class="k">Review</span>
+              @switch (it.reviewState) {
+                @case ('REVIEWED') { <span class="st st-ok">Answer reviewed</span> }
+                @case ('NEEDS_RE_REVIEW') { <span class="st st-warn">Needs re-review</span> }
+                @default { <span class="st st-none">Not reviewed</span> }
+              }
+            </p>
           </div>
-        }
 
-        @if (it.citations.length === 0) {
-          <article class="sheet empty-sheet">
-            <p class="empty-h">No sentence on the reviewed pages answers this question, as of 1 Dec 2026.</p>
-            <p class="empty-sub">Pages read for {{ vendor()?.name }}:</p>
-            <ul class="read-list">
-              @for (s of vendorSources(); track s.id) {
-                <li>
-                  <span class="doc-title">{{ s.title }}</span>
-                  @if (s.simulated) { <span class="host">{{ host(s.url) }}, fictional</span> }
-                  @else { <a class="host" [href]="s.url" target="_blank" rel="noopener">{{ host(s.url) }}</a> }
-                </li>
-              }
-            </ul>
-          </article>
-        }
-
-        @for (c of it.citations; track c.index) {
-          @if (source(c.sourceId); as s) {
-            <article class="sheet" [class.conflict]="it.status === 'conflicting'">
-              <header class="sheet-head">
-                <div>
-                  <p class="doc-title">{{ s.title }}</p>
-                  @if (s.simulated) { <p class="host">{{ host(s.url) }} <span class="fict">fictional page</span></p> }
-                  @else { <a class="host" [href]="s.url" target="_blank" rel="noopener">{{ host(s.url) }}</a> }
-                  @if (latest(s).documentDate) { <p class="doc-date">{{ latest(s).documentDate }}</p> }
-                </div>
-                <div class="capture-stamp" aria-label="Capture record">
-                  @if (s.simulated) { <span class="cs-main">Simulated page</span> }
-                  @else { <span class="cs-main">Captured {{ day(latest(s).capturedAt) }}</span> }
-                  <span class="cs-sub">version {{ c.current.versionLabel }}, page sha-256</span>
-                  <span class="hash">{{ short(latest(s).pageHash) }}</span>
-                </div>
-              </header>
-
-              @if (it.citations.length > 1) {
-                <p class="cite-n">Sentence {{ c.index + 1 }} of {{ it.citations.length }}</p>
-              }
-
-              @if (c.current.found) {
-                <div class="passage">
-                  @if (c.current.before) { <p class="ctx">{{ c.current.before }}</p> }
-                  <p class="cited">@for (r of runsFor(c, 'current'); track $index) {@if (r.quote) {<mark [class.scoped]="r.term !== null" [class.lit]="r.term !== null && litTerm() === termKey(c, r.term)">{{ r.text }}</mark>} @else {<span>{{ r.text }}</span>}}</p>
-                  @if (c.current.after) { <p class="ctx">{{ c.current.after }}</p> }
-                </div>
-              } @else {
-                <div class="passage gone">
-                  <p class="gone-h">The quoted sentence is no longer on this page in {{ c.current.versionLabel }}.</p>
-                  <p class="ctx">Quoted from {{ c.original.versionLabel }}: “{{ c.excerpt }}”</p>
-                </div>
-              }
-
-              <footer class="sheet-foot">
-                <span>Passage sha-256 <span class="hash">{{ short(c.current.contextHash) || 'none' }}</span></span>
-                @if (c.current.versionLabel !== c.original.versionLabel) {
-                  @if (c.current.found && c.current.contextHash === c.original.contextHash) {
-                    <span class="same">Same passage as in {{ c.original.versionLabel }}</span>
-                  } @else {
-                    <span class="moved">Changed since {{ c.original.versionLabel }}, the version the proposal quoted</span>
-                  }
-                }
-              </footer>
-            </article>
-          }
-        }
-      </section>
-
-      <section class="decision" aria-label="Decision">
-        <div class="states">
-          <p><span class="k">Evidence</span>
-            @switch (it.evidenceState) {
-              @case ('CURRENT') { <span class="st st-ok">Source current</span> }
-              @case ('OUTDATED') { <span class="st st-warn">Source changed</span> }
-              @default { <span class="st st-none">No public statement</span> }
-            }
-          </p>
-          <p><span class="k">Review</span>
-            @switch (it.reviewState) {
-              @case ('REVIEWED') { <span class="st st-ok">Answer reviewed</span> }
-              @case ('NEEDS_RE_REVIEW') { <span class="st st-warn">Needs re-review</span> }
-              @default { <span class="st st-none">Not reviewed</span> }
-            }
-          </p>
-        </div>
-
-        @if (it.decision; as d) {
-          <div class="stamp" [class.again]="it.reviewState === 'NEEDS_RE_REVIEW'" [class.press]="justStamped() === it.proposalId" role="status">
-            <span class="stamp-main">{{ it.reviewState === 'NEEDS_RE_REVIEW' ? 'Needs re-review' : 'Answer reviewed' }}</span>
-            <span class="stamp-sub">{{ stampLine(d) }}</span>
-          </div>
-          @if (d.action === 'CORRECT') {
-            <div class="analyst-answer">
-              <p class="k">Analyst’s answer</p>
-              <p class="aa-text">{{ d.answerText }}</p>
-              <p class="aa-flag">Written by the analyst. Not a public statement.</p>
+          @if (it.decision; as d) {
+            <div class="stamp" [class.again]="it.reviewState === 'NEEDS_RE_REVIEW'" [class.press]="justStamped() === it.proposalId" role="status">
+              <span class="stamp-main">{{ it.reviewState === 'NEEDS_RE_REVIEW' ? 'Needs re-review' : 'Answer reviewed' }}</span>
+              <span class="stamp-sub">{{ stampLine(d) }}</span>
             </div>
-          }
-        }
-
-        @if (!correcting()) {
-          <div class="actions">
-            @if (it.status === 'found') {
-              <button type="button" class="btn primary" [disabled]="busy() || !canAccept(it)" (click)="accept(it)">
-                {{ it.reviewState === 'NOT_REVIEWED' ? 'Accept answer' : 'Accept again' }}
-              </button>
+            @if (d.action === 'CORRECT') {
+              <div class="analyst-answer">
+                <p class="k">Analyst’s answer</p>
+                <p class="aa-text">{{ d.answerText }}</p>
+                <p class="aa-flag">Written by the analyst. Not a public statement.</p>
+              </div>
             }
-            <button type="button" class="btn" [disabled]="busy()" (click)="startCorrect(it)">
-              {{ it.status === 'found' ? 'Correct answer' : 'Write the answer' }}
-            </button>
-          </div>
-          @if (it.status === 'found' && !canAccept(it)) {
-            <p class="hint">The quoted sentence is gone, so the proposal cannot be accepted as is.</p>
           }
-        } @else {
-          <form class="correct" (submit)="$event.preventDefault(); saveCorrection(it)">
-            <label for="draft">Answer for this question</label>
-            <textarea id="draft" rows="4" maxlength="2000" [value]="draft()" (input)="draft.set($any($event.target).value)"></textarea>
+
+          @if (!correcting()) {
             <div class="actions">
-              <button type="submit" class="btn primary" [disabled]="busy()">Save answer</button>
-              <button type="button" class="btn ghost" (click)="correcting.set(false)">Cancel</button>
-            </div>
-          </form>
-        }
-
-        @if (notice(); as n) { <p class="notice" [class.err]="n.kind === 'error'" role="alert">{{ n.text }}</p> }
-
-        @if (it.history.length > 1 || (it.history.length === 1 && it.reviewState === 'NEEDS_RE_REVIEW')) {
-          <details class="history" [open]="it.reviewState === 'NEEDS_RE_REVIEW'">
-            <summary>Decision history ({{ it.history.length }})</summary>
-            <ol>
-              @for (h of it.history; track h.id) {
-                <li>{{ historyLine(h) }}@if (h.basis.length) { <span class="hash">{{ short(h.basis[0].contextHash) }}</span>}</li>
+              @if (it.status === 'found') {
+                <button type="button" class="btn primary" [disabled]="busy() || !canAccept(it)" (click)="accept(it)">
+                  {{ it.reviewState === 'NOT_REVIEWED' ? 'Accept answer' : 'Accept again' }}
+                </button>
               }
-            </ol>
-          </details>
-        }
+              <button type="button" class="btn" [disabled]="busy()" (click)="startCorrect(it)">
+                {{ it.status === 'found' ? 'Correct answer' : 'Write the answer' }}
+              </button>
+            </div>
+            @if (it.status === 'found' && !canAccept(it)) {
+              <p class="hint">The quoted sentence is gone, so the proposal cannot be accepted as is.</p>
+            }
+          } @else {
+            <form class="correct" (submit)="$event.preventDefault(); saveCorrection(it)">
+              <label for="draft">Answer for this question</label>
+              <textarea id="draft" rows="4" maxlength="2000" [value]="draft()" (input)="draft.set($any($event.target).value)"></textarea>
+              <div class="actions">
+                <button type="submit" class="btn primary" [disabled]="busy()">Save answer</button>
+                <button type="button" class="btn ghost" (click)="correcting.set(false)">Cancel</button>
+              </div>
+            </form>
+          }
 
-        @if (v.mode === 'static' && v.items.some(x => x.history.length) ) {
-          <button type="button" class="linkish" (click)="resetBrowser()">Clear this browser’s decisions</button>
-        }
-      </section>
+          @if (notice(); as n) { <p class="notice" [class.err]="n.kind === 'error'" [class.warn]="n.kind === 'warn'" role="alert">{{ n.text }}</p> }
+
+          @if (it.history.length > 1 || (it.history.length === 1 && it.reviewState === 'NEEDS_RE_REVIEW')) {
+            <details class="history" [open]="it.reviewState === 'NEEDS_RE_REVIEW'">
+              <summary>Decision history ({{ it.history.length }})</summary>
+              <ol>
+                @for (h of it.history; track h.id) {
+                  <li>{{ historyLine(h) }}@if (h.basis.length) { <span class="hash">{{ short(h.basis[0].contextHash) }}</span>}</li>
+                }
+              </ol>
+            </details>
+          }
+
+          @if (v.mode === 'static' && v.items.some(x => x.history.length) ) {
+            <button type="button" class="linkish" (click)="resetBrowser()">Clear this browser’s decisions</button>
+          }
+        </section>
+      </div>
     </main>
   }
 } @else {
-  <p class="loading">{{ store.failure() ?? 'Loading the review…' }}</p>
+  <p class="loading" [attr.role]="store.failure() ? 'alert' : null">{{ store.failure() ?? 'Loading the review…' }}</p>
 }
 
 <section class="built" aria-labelledby="built-h">
@@ -253,42 +288,40 @@
     <div class="flow">
       <p class="flow-intro">Four parts, each with one job. Runs locally with Docker: <code>docker compose up</code>.</p>
       <ol class="parts">
-        <li><strong>Node.js ingest service.</strong> Reads only the pages listed in its sources file, finds each quoted sentence word for word, hashes the page and the passage around the sentence, and refuses any proposal whose sentence, scope or note fails the gate. It sends the result to the review API with a service token: <code>POST /internal/imports</code>, then <code>POST /internal/source-versions</code> when a page changes.</li>
-        <li><strong>Spring Boot review API.</strong> Takes the tenant from the signed-in user, never from the request. Records each decision in one transaction, with an idempotency key and the answer version it was made on, and flags reviewed answers whose quoted passage changed.</li>
-        <li><strong>MySQL, migrated by Flyway.</strong> Page versions, proposals, append-only decisions and the passages each decision stood on. Evidence state and review state are two columns.</li>
-        <li><strong>Angular.</strong> This page. Here it reads the recorded data set and keeps your decisions in this browser; in Docker the same build talks to the API.</li>
+        <li><strong>Node.js ingest service.</strong> Reads only the pages listed in its sources file, finds each quoted sentence word for word, hashes the page and each quoted passage with the line on either side, and runs the gate before anything reaches the review API.</li>
+        <li><strong>Spring Boot review API.</strong> Derives the tenant from the user identified by the demo token, never from the request. Records each decision in one transaction, with an idempotency key, a fingerprint of the request and the answer version it was made on.</li>
+        <li><strong>MySQL, migrated by Flyway.</strong> Page versions, proposals, decisions and the passages each decision stood on. The API only ever adds decisions; nothing in the database forbids an update. Evidence state and review state are two columns.</li>
+        <li><strong>Angular.</strong> This page. Here your decisions stay in this browser; in Docker the same build talks to the API.</li>
       </ol>
-      <p class="recorded">The proposals were drafted by an AI model in a coding session on a subscription, from the captured text, then passed through the gate. No model is called by this page or by the services.</p>
+      <p class="recorded">The gate checks each quoted sentence word for word against the captured page, the scope words against the sentence, the sentence against the question’s topic, and that a “no” rests on a sentence saying no. Whether the sentence truly supports the answer is the analyst’s call. The proposals were drafted offline by an AI model from the captured text; nothing calls a model at runtime.</p>
     </div>
 
     <div class="tests">
       <h3>Rules the tests try to break</h3>
       <ul class="rules">
-        <li>A decision sent from a stale answer version is refused with 409.</li>
-        <li>A new page version rewrites neither the proposal nor the earlier decision.</li>
-        <li>The same request sent twice, even at the same moment, records one decision.</li>
-        <li>Analyst B cannot read or change Analyst A’s decisions by changing an id or naming A’s tenant.</li>
-        <li>A footer-only edit changes the page hash and flags nothing. A qualifier added next to the quoted sentence flags it.</li>
-        <li>A quoted sentence that left the page cannot be accepted as is.</li>
-        <li>The gate refuses a swapped number, two sentences glued together, a scope wider than the sentence, a sentence from another page, and a number or a name in the model note.</li>
-        <li>End to end: open a proposal, accept it, reload, load a new source version, see “Needs re-review” with the earlier decision kept.</li>
+        <li>A decision sent from a stale answer version is refused (409).</li>
+        <li>The same request sent twice, even at the same moment, records one decision; the same key on a different request is refused (422).</li>
+        <li>An analyst in tenant B cannot access tenant A’s reviews by changing an ID or naming tenant A.</li>
+        <li>A footer-only edit flags nothing; a qualifier in the quoted paragraph or the next one sends the answer back to review, with the earlier decision kept.</li>
+        <li>The gate refuses a swapped number, a sentence from another page or topic, a flipped answer, and a name or number in the model note.</li>
       </ul>
-      <p class="results">Run on 1 Dec 2026 at commit <a [href]="repo + '/commit/f677f32'" target="_blank" rel="noopener">f677f32</a>: API 8 of 8 passed on MySQL 8.4, gate and text 20 of 20, end to end 5 of 5 on this static build and 5 of 5 on the Docker setup.</p>
+      <p class="results">On every push, GitHub Actions runs the ingest tests on Node 22 and 24, the API tests on MySQL 8.4, and the end-to-end tests on the static build and on the Docker setup: <a [href]="ciRun.url" target="_blank" rel="noopener">{{ ciRun.label }}</a>.</p>
       <p class="links">
         <a [href]="repo + '/blob/main/review-api/src/test/java/dev/reviewdesk/review/ReviewApiIntegrationTest.java'" target="_blank" rel="noopener">API tests (MySQL)</a>
         <a [href]="repo + '/blob/main/ingest/test/validate.test.ts'" target="_blank" rel="noopener">Gate tests</a>
-        <a [href]="repo + '/blob/main/e2e/review-flow.spec.ts'" target="_blank" rel="noopener">End-to-end test</a>
+        <a [href]="repo + '/blob/main/e2e/review-flow.spec.ts'" target="_blank" rel="noopener">End-to-end tests</a>
         <a [href]="repo" target="_blank" rel="noopener">Repository</a>
       </p>
     </div>
 
     <div class="miss">
-      <h3>Where the AI coding tool got it wrong</h3>
-      <p>This project was written with Claude Code. Asked for an idempotent decision endpoint on MySQL, it checked the idempotency key with a plain read inside the transaction. The test that sends the same key twice at once failed: the second request waited for the row lock, then read the snapshot that MySQL’s default isolation had taken before the wait, missed its twin’s decision and answered 409. Its first fix, a locking read on the key, only moved the failure to 404. The endpoint now runs at READ COMMITTED and the test passes.</p>
+      <h3>A concurrency bug Claude Code wrote, and the test that caught it</h3>
+      <p>Built with Claude Code. Asked for an idempotent decision endpoint on MySQL, it checked the idempotency key with a plain read inside the transaction. The test that sends the same request twice at once failed: under MySQL’s default REPEATABLE READ, the second request read a snapshot taken before its twin committed, and refused it. The endpoint now runs at READ COMMITTED and the test passes.</p>
       <p class="links">
-        <a [href]="repo + '/commit/c216658'" target="_blank" rel="noopener">Failing commit</a>
-        <a [href]="repo + '/commit/e1827e6'" target="_blank" rel="noopener">Fix</a>
+        <a [href]="repo + '/commit/c216658'" target="_blank" rel="noopener">Commit with the failing test</a>
+        <a [href]="fix" target="_blank" rel="noopener">The fix in ReviewService</a>
       </p>
+      <p class="aside">The fix commit also binds the local servers and the test database to 127.0.0.1.</p>
     </div>
   </div>
 </section>

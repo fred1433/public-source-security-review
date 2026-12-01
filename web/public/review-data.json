@@ -1,15 +1,15 @@
 {
   "recordedOn": "2026-12-01",
-  "drafter": "Claude (Anthropic), in a Claude Code session on a subscription plan; no API key involved",
+  "drafter": "Claude (Anthropic), in a Claude Code session; no model is called at run time",
   "questions": [
-    {
-      "id": "q-rest",
-      "text": "Is customer data encrypted at rest?",
-      "order": 1
-    },
     {
       "id": "q-transit",
       "text": "Is customer data encrypted in transit?",
+      "order": 1
+    },
+    {
+      "id": "q-rest",
+      "text": "Is customer data encrypted at rest?",
       "order": 2
     },
     {
@@ -76,7 +76,7 @@
       "vendorId": "atlassian",
       "url": "https://www.atlassian.com/legal/security-measures",
       "title": "Atlassian’s Technical and Organisational Security Measures",
-      "service": "Products covered by Atlassian’s Security Measures",
+      "service": "Atlassian’s Security Measures; which products they apply to was not verified",
       "simulated": false,
       "versions": [
         {
@@ -90,7 +90,7 @@
               "proposalId": "atl-rest",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "3acd242ba5082afcb7889b27ec5820be7fc64e33e167f5c1777d26090a18ba6d",
+              "contextHash": "4f89608c18de505f2ba1298016f8433e27439041446a75dffccf29f80cf607b5",
               "context": "18.2. encryption of Customer Data at rest using AES-256 and in transit using Transport Layer Security (TLS) 1.2+ with Perfect Forward Secrecy (PFS) across public networks;",
               "before": "18.1. cryptographic mechanisms to safeguard sensitive information stored and transmitted over networks, including public internet, using reliable and secure encryption technologies;",
               "after": "18.3. zone restrictions and environment separation limiting connectivity between production and non-production environments;"
@@ -99,7 +99,7 @@
               "proposalId": "atl-transit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "3acd242ba5082afcb7889b27ec5820be7fc64e33e167f5c1777d26090a18ba6d",
+              "contextHash": "4f89608c18de505f2ba1298016f8433e27439041446a75dffccf29f80cf607b5",
               "context": "18.2. encryption of Customer Data at rest using AES-256 and in transit using Transport Layer Security (TLS) 1.2+ with Perfect Forward Secrecy (PFS) across public networks;",
               "before": "18.1. cryptographic mechanisms to safeguard sensitive information stored and transmitted over networks, including public internet, using reliable and secure encryption technologies;",
               "after": "18.3. zone restrictions and environment separation limiting connectivity between production and non-production environments;"
@@ -108,7 +108,7 @@
               "proposalId": "atl-audit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "a48335307c74fa072da8d275782019a642ea4e554d2caffa16ebaeadd8253bf0",
+              "contextHash": "9d2eebb760bfae7ffa6418bcda7f45edb22c2ab85232d9e634ff219cf18205a7",
               "context": "4.5. ongoing verification of compliance against relevant standards and regulations, e.g. ISO 27001 or SOC 2;",
               "before": "4.4. internal and independent external audits conducting annual evaluations of legal and contractual requirements, as well as effectiveness of controls and processes to validate compliance;",
               "after": "4.6. systematically addressing any nonconformities found through audit findings taking into account the root-cause analysis, severity rating, and corrective actions;"
@@ -117,7 +117,7 @@
               "proposalId": "atl-pentest",
               "citationIndex": 1,
               "excerptFound": true,
-              "contextHash": "a32ee87c31f5f793e8ff302bacf5d3a132b5697eaef274096b1801298c933498",
+              "contextHash": "b14bce04763ac8806e322e362676e59072e830c9f16d50dd6f386ff7dd49edca",
               "context": "4.7. annual penetration testing on Cloud and Software Products and proactive bug bounty programs for the detection and mitigation of vulnerabilities;",
               "before": "4.6. systematically addressing any nonconformities found through audit findings taking into account the root-cause analysis, severity rating, and corrective actions;",
               "after": "4.8. continuous vulnerability scanning consistent with commonly-accepted standards and practices for security testing with subsequent remediation of identified vulnerabilities based on the Common Vulnerability Scoring System (CVSS) in line with Atlassian's Security Bugfix Policy;"
@@ -126,7 +126,7 @@
               "proposalId": "atl-incident",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "d8c104ed32d0d1f5b7701928ffa4c3ab4e270592a17cd519a37ecbf293e79bf6",
+              "contextHash": "d0f9c1101e62dd8d024c384fd570402835aea326524f7876e74b38c8cafb34fc",
               "context": "8.9. commitment to Customer notification of the Security Incident without undue delay as set forth in Atlassian’s Data Processing Addendum, including the obligation to promptly assist the Customer with necessary information for compliance with Applicable Data Protection Laws.",
               "before": "8.8. the ability for Customer to report incidents, vulnerabilities, bugs, and issues, ensuring prompt attention to concerns related to system defects, availability, security, and confidentiality;",
               "after": "9. Maintenance"
@@ -135,7 +135,7 @@
               "proposalId": "atl-backup",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "256473da261e053f4a7eef3bf422ab0dd271084bb6aa208372ddd0b3d7c0abca",
+              "contextHash": "881c2afeaefc8549af44cd3a71d883009cf0dc819c460489eeb62324b613364f",
               "context": "6.5. reinforcing business operations through resilience controls, such as daily backups, annual restoration testing, and alternative cloud infrastructure storage sites;",
               "before": "6.4. geographic diversity as a result of our global workforce and cloud infrastructure;",
               "after": "6.6. a resilience framework and procedures for response and remediation of cybersecurity events in order to maintain business continuity;"
@@ -144,7 +144,7 @@
               "proposalId": "atl-personnel",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "28618a3a37c7ce8f0dfd8216a992b5794c7998a7e1b98d332340d89b8a367309",
+              "contextHash": "5996bb3761cad66d87ade3ba4f4179afd8e8a3dd7e7240b6258f1cfc83bc0fa5",
               "context": "14.1. pre-hire background checks, including criminal record inquiries, for all in-scope employees, with heightened reviews performed for senior executive and accounting roles to the extent permissible under applicable local laws;",
               "before": "Atlassian maintains a comprehensive set of formal policies, controls and practices for the security of all Atlassian’s employees who have access to Customer Data and Customer Materials, which includes:",
               "after": "14.2. an onboarding process that includes in-scope employees’ execution of confidentiality agreements, employment contracts, and acknowledgement of applicable policies and codes of conduct;"
@@ -158,7 +158,7 @@
       "vendorId": "atlassian",
       "url": "https://www.atlassian.com/trust/security/security-testing",
       "title": "Atlassian security testing",
-      "service": "Atlassian products in its security testing program",
+      "service": "Atlassian’s security testing program; which products it covers was not verified",
       "simulated": false,
       "versions": [
         {
@@ -172,7 +172,7 @@
               "proposalId": "atl-pentest",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "7ec6b4a4b20e2e35b4fd73ebc39dba860790ff5367144f47fb3eb84d50ec1d94",
+              "contextHash": "47e2c4699bbc1a5386ccccfb27602da54590fe4aeeec7b64b60539550819cf8d",
               "context": "Atlassian engages independent third-party penetration testers to find security vulnerabilities in our products annually and supplement our internal security team on engagements requiring highly specialized skill sets.",
               "before": "Third-party security researchers and penetration testers are a valuable extension of our team - if an Atlassian product has a vulnerability, it's in everyone’s interest - both ours and our customer's – to find and fix it as quickly as possible.",
               "after": "Atlassian also incentivizes external researchers to identify vulnerabilities in our products via cash awards from our bug bounty program. With the help of external security researchers, we can scale our team far beyond traditional approaches."
@@ -181,7 +181,7 @@
               "proposalId": "atl-bounty",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "c60ce325a1636d9e1ee5d2a3223e5b7d8c60f4bfaf9ce5d72e768e37024ccefd",
+              "contextHash": "70d6bcb37a217b59976ca2ee3fdf0ad270f11c28fbe71dab35a540ddaeb2aad7",
               "context": "Our bug bounty program is hosted by Bugcrowd. This program ensures that our products are constantly tested for security vulnerabilities.",
               "before": "Bug bounty",
               "after": "We believe the crowd of independent security researchers participating in our bug bounty contribute to an effective external security testing process because:"
@@ -209,7 +209,7 @@
               "proposalId": "slack-rest",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+              "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
               "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
               "before": "Data protection",
               "after": "Information governance"
@@ -218,7 +218,7 @@
               "proposalId": "slack-transit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+              "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
               "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
               "before": "Data protection",
               "after": "Information governance"
@@ -227,7 +227,7 @@
               "proposalId": "slack-audit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "624841daed67d160ec9483f542516d10a8b22c2a91c22cfbde865b1722613328",
+              "contextHash": "ed49cfdbda8e0556b414a7435d35ce7d30d0e5f4fa00738e0882962fc29f26aa",
               "context": "SOC 2 (Type Ⅱ) Trust Services Principles",
               "before": "Download certificate",
               "after": "SOC 3"
@@ -236,7 +236,7 @@
               "proposalId": "slack-keys",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+              "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
               "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
               "before": "Data protection",
               "after": "Information governance"
@@ -245,7 +245,7 @@
               "proposalId": "slack-residency",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "32a55540c84769f6cfe26eae4850a204edee6fc828bc5d62b773b88c3d23a63c",
+              "contextHash": "f96dc54c09b8e6c2eb3b3a9412a4787ab3d80e9d5c80bb20146dd298e2bad239",
               "context": "Data residency for Slack lets organizations choose the country or region where they want to store their encrypted data at rest.",
               "before": "Data residency",
               "after": "Find out more on data residency"
@@ -266,35 +266,35 @@
           "label": "v1",
           "change": "First capture",
           "capturedAt": null,
-          "pageHash": "dcc587a7d579a542962260c31c76b77eaaa512c997c39b4945094ddb060542f8",
+          "pageHash": "930f17c158255ddc6129655e8b951015aa8a90bcaa679e2061a7426259b40219",
           "documentDate": null,
           "checks": [
             {
               "proposalId": "lark-rest",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+              "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
               "context": "All customer files are encrypted at rest with AES-256.",
-              "before": "Encryption",
-              "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher."
+              "before": "At rest",
+              "after": "In transit"
             },
             {
               "proposalId": "lark-transit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "9bae7f3cb19fc40672975b254bb41be0cd223f55e2be8b7dae2f989b21b5af22",
+              "contextHash": "932af07f00ae63ddbd16d89b1417ec7c46b486d9db1de6b297526478950ff972",
               "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher.",
-              "before": "All customer files are encrypted at rest with AES-256.",
+              "before": "In transit",
               "after": "Backups"
             },
             {
               "proposalId": "lark-backup",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+              "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
               "context": "Customer data backups are retained for 30 days.",
               "before": "Backups",
-              "after": "© 2025 Larkfield Docs. Fictional vendor for a demo."
+              "after": "Contact"
             }
           ]
         },
@@ -302,71 +302,71 @@
           "label": "v2",
           "change": "Footer year edited, nothing else",
           "capturedAt": null,
-          "pageHash": "ab1485151539d5ed729e5ce69be6eff12b989bd1e5c4fdc0e691be405340f51e",
+          "pageHash": "1e2873b07af694ea3f8b8cb78c08f0189eb3ee5b1aaa8986e3f254f6c0c6d213",
           "documentDate": null,
           "checks": [
             {
               "proposalId": "lark-rest",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+              "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
               "context": "All customer files are encrypted at rest with AES-256.",
-              "before": "Encryption",
-              "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher."
+              "before": "At rest",
+              "after": "In transit"
             },
             {
               "proposalId": "lark-transit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "9bae7f3cb19fc40672975b254bb41be0cd223f55e2be8b7dae2f989b21b5af22",
+              "contextHash": "932af07f00ae63ddbd16d89b1417ec7c46b486d9db1de6b297526478950ff972",
               "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher.",
-              "before": "All customer files are encrypted at rest with AES-256.",
+              "before": "In transit",
               "after": "Backups"
             },
             {
               "proposalId": "lark-backup",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+              "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
               "context": "Customer data backups are retained for 30 days.",
               "before": "Backups",
-              "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+              "after": "Contact"
             }
           ]
         },
         {
           "label": "v3",
-          "change": "A qualifier added next to the cited transit sentence",
+          "change": "A qualifier added inside the quoted paragraph",
           "capturedAt": null,
-          "pageHash": "f3dc299cae725023e0d6cf1f5a24b9ff2c54dd03395b985fb80732101e32c7a1",
+          "pageHash": "d8c0d2eff4042c8625a446700ffc3ef947c2fd9fca354e330afb25dbc4f9c908",
           "documentDate": null,
           "checks": [
             {
               "proposalId": "lark-rest",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+              "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
               "context": "All customer files are encrypted at rest with AES-256.",
-              "before": "Encryption",
-              "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher. Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired."
+              "before": "At rest",
+              "after": "In transit"
             },
             {
               "proposalId": "lark-transit",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "e5390f1139439c2a1d13a3f6faf2276ffda26958c5b31f114dae685e270fa746",
+              "contextHash": "68009bd0e184aed89acdd88cd75dbea8bbb9d44906aa4d96a6fd86b11af05d38",
               "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher. Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired.",
-              "before": "All customer files are encrypted at rest with AES-256.",
+              "before": "In transit",
               "after": "Backups"
             },
             {
               "proposalId": "lark-backup",
               "citationIndex": 0,
               "excerptFound": true,
-              "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+              "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
               "context": "Customer data backups are retained for 30 days.",
               "before": "Backups",
-              "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+              "after": "Contact"
             }
           ]
         }
@@ -391,7 +391,7 @@
               "proposalId": "lark-backup",
               "citationIndex": 1,
               "excerptFound": true,
-              "contextHash": "007ee686f5a3b8d8d283c30d03aece797def93ba3380074798bd77188c198683",
+              "contextHash": "dc822f14c3c1347d530ed0df68e96241956ce08fd203ecebb2081cb4cb138fba",
               "context": "7.2 Backups of Customer Data are retained for 90 days after creation and then deleted.",
               "before": "7. Deletion and retention",
               "after": "© 2025 Larkfield Docs. Fictional vendor for a demo."
@@ -420,7 +420,7 @@
             "AES-256"
           ],
           "sourceVersion": "v1",
-          "contextHash": "3acd242ba5082afcb7889b27ec5820be7fc64e33e167f5c1777d26090a18ba6d",
+          "contextHash": "4f89608c18de505f2ba1298016f8433e27439041446a75dffccf29f80cf607b5",
           "context": "18.2. encryption of Customer Data at rest using AES-256 and in transit using Transport Layer Security (TLS) 1.2+ with Perfect Forward Secrecy (PFS) across public networks;",
           "before": "18.1. cryptographic mechanisms to safeguard sensitive information stored and transmitted over networks, including public internet, using reliable and secure encryption technologies;",
           "after": "18.3. zone restrictions and environment separation limiting connectivity between production and non-production environments;"
@@ -433,7 +433,7 @@
       "questionId": "q-transit",
       "status": "found",
       "answer": "yes",
-      "note": "Traffic that never leaves the vendor's own network: the sentence limits itself to public networks.",
+      "note": "Which protocol protects traffic inside the vendor's network: the clause above speaks of networks in general and names no protocol.",
       "citations": [
         {
           "index": 0,
@@ -446,7 +446,7 @@
             "across public networks"
           ],
           "sourceVersion": "v1",
-          "contextHash": "3acd242ba5082afcb7889b27ec5820be7fc64e33e167f5c1777d26090a18ba6d",
+          "contextHash": "4f89608c18de505f2ba1298016f8433e27439041446a75dffccf29f80cf607b5",
           "context": "18.2. encryption of Customer Data at rest using AES-256 and in transit using Transport Layer Security (TLS) 1.2+ with Perfect Forward Secrecy (PFS) across public networks;",
           "before": "18.1. cryptographic mechanisms to safeguard sensitive information stored and transmitted over networks, including public internet, using reliable and secure encryption technologies;",
           "after": "18.3. zone restrictions and environment separation limiting connectivity between production and non-production environments;"
@@ -469,7 +469,7 @@
             "e.g. ISO 27001 or SOC 2"
           ],
           "sourceVersion": "v1",
-          "contextHash": "a48335307c74fa072da8d275782019a642ea4e554d2caffa16ebaeadd8253bf0",
+          "contextHash": "9d2eebb760bfae7ffa6418bcda7f45edb22c2ab85232d9e634ff219cf18205a7",
           "context": "4.5. ongoing verification of compliance against relevant standards and regulations, e.g. ISO 27001 or SOC 2;",
           "before": "4.4. internal and independent external audits conducting annual evaluations of legal and contractual requirements, as well as effectiveness of controls and processes to validate compliance;",
           "after": "4.6. systematically addressing any nonconformities found through audit findings taking into account the root-cause analysis, severity rating, and corrective actions;"
@@ -493,7 +493,7 @@
             "annually"
           ],
           "sourceVersion": "v1",
-          "contextHash": "7ec6b4a4b20e2e35b4fd73ebc39dba860790ff5367144f47fb3eb84d50ec1d94",
+          "contextHash": "47e2c4699bbc1a5386ccccfb27602da54590fe4aeeec7b64b60539550819cf8d",
           "context": "Atlassian engages independent third-party penetration testers to find security vulnerabilities in our products annually and supplement our internal security team on engagements requiring highly specialized skill sets.",
           "before": "Third-party security researchers and penetration testers are a valuable extension of our team - if an Atlassian product has a vulnerability, it's in everyone’s interest - both ours and our customer's – to find and fix it as quickly as possible.",
           "after": "Atlassian also incentivizes external researchers to identify vulnerabilities in our products via cash awards from our bug bounty program. With the help of external security researchers, we can scale our team far beyond traditional approaches."
@@ -507,7 +507,7 @@
             "Cloud and Software Products"
           ],
           "sourceVersion": "v1",
-          "contextHash": "a32ee87c31f5f793e8ff302bacf5d3a132b5697eaef274096b1801298c933498",
+          "contextHash": "b14bce04763ac8806e322e362676e59072e830c9f16d50dd6f386ff7dd49edca",
           "context": "4.7. annual penetration testing on Cloud and Software Products and proactive bug bounty programs for the detection and mitigation of vulnerabilities;",
           "before": "4.6. systematically addressing any nonconformities found through audit findings taking into account the root-cause analysis, severity rating, and corrective actions;",
           "after": "4.8. continuous vulnerability scanning consistent with commonly-accepted standards and practices for security testing with subsequent remediation of identified vulnerabilities based on the Common Vulnerability Scoring System (CVSS) in line with Atlassian's Security Bugfix Policy;"
@@ -531,7 +531,7 @@
             "hosted by Bugcrowd"
           ],
           "sourceVersion": "v1",
-          "contextHash": "c60ce325a1636d9e1ee5d2a3223e5b7d8c60f4bfaf9ce5d72e768e37024ccefd",
+          "contextHash": "70d6bcb37a217b59976ca2ee3fdf0ad270f11c28fbe71dab35a540ddaeb2aad7",
           "context": "Our bug bounty program is hosted by Bugcrowd. This program ensures that our products are constantly tested for security vulnerabilities.",
           "before": "Bug bounty",
           "after": "We believe the crowd of independent security researchers participating in our bug bounty contribute to an effective external security testing process because:"
@@ -556,7 +556,7 @@
             "Data Processing Addendum"
           ],
           "sourceVersion": "v1",
-          "contextHash": "d8c104ed32d0d1f5b7701928ffa4c3ab4e270592a17cd519a37ecbf293e79bf6",
+          "contextHash": "d0f9c1101e62dd8d024c384fd570402835aea326524f7876e74b38c8cafb34fc",
           "context": "8.9. commitment to Customer notification of the Security Incident without undue delay as set forth in Atlassian’s Data Processing Addendum, including the obligation to promptly assist the Customer with necessary information for compliance with Applicable Data Protection Laws.",
           "before": "8.8. the ability for Customer to report incidents, vulnerabilities, bugs, and issues, ensuring prompt attention to concerns related to system defects, availability, security, and confidentiality;",
           "after": "9. Maintenance"
@@ -567,20 +567,19 @@
       "id": "atl-backup",
       "vendorId": "atlassian",
       "questionId": "q-backup",
-      "status": "found",
-      "answer": "yes",
-      "note": "How long backups are kept. The question asks for it and this sentence does not say.",
+      "status": "scope_unclear",
+      "answer": null,
+      "note": "How long backups are kept, and whether the daily backups named here cover customer data. The sentence states neither.",
       "citations": [
         {
           "index": 0,
           "sourceId": "atl-measures",
           "excerpt": "resilience controls, such as daily backups, annual restoration testing, and alternative cloud infrastructure storage sites",
           "scopeTerms": [
-            "daily backups",
-            "annual restoration testing"
+            "daily backups"
           ],
           "sourceVersion": "v1",
-          "contextHash": "256473da261e053f4a7eef3bf422ab0dd271084bb6aa208372ddd0b3d7c0abca",
+          "contextHash": "881c2afeaefc8549af44cd3a71d883009cf0dc819c460489eeb62324b613364f",
           "context": "6.5. reinforcing business operations through resilience controls, such as daily backups, annual restoration testing, and alternative cloud infrastructure storage sites;",
           "before": "6.4. geographic diversity as a result of our global workforce and cloud infrastructure;",
           "after": "6.6. a resilience framework and procedures for response and remediation of cybersecurity events in order to maintain business continuity;"
@@ -611,7 +610,7 @@
       "questionId": "q-personnel",
       "status": "found",
       "answer": "yes",
-      "note": "Which employees count as in scope.",
+      "note": "Whether checks cover employees without access to customer data: the paragraph above scopes them to those with access.",
       "citations": [
         {
           "index": 0,
@@ -622,7 +621,7 @@
             "all in-scope employees"
           ],
           "sourceVersion": "v1",
-          "contextHash": "28618a3a37c7ce8f0dfd8216a992b5794c7998a7e1b98d332340d89b8a367309",
+          "contextHash": "5996bb3761cad66d87ade3ba4f4179afd8e8a3dd7e7240b6258f1cfc83bc0fa5",
           "context": "14.1. pre-hire background checks, including criminal record inquiries, for all in-scope employees, with heightened reviews performed for senior executive and accounting roles to the extent permissible under applicable local laws;",
           "before": "Atlassian maintains a comprehensive set of formal policies, controls and practices for the security of all Atlassian’s employees who have access to Customer Data and Customer Materials, which includes:",
           "after": "14.2. an onboarding process that includes in-scope employees’ execution of confidentiality agreements, employment contracts, and acknowledgement of applicable policies and codes of conduct;"
@@ -647,7 +646,7 @@
             "by default"
           ],
           "sourceVersion": "v1",
-          "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+          "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
           "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
           "before": "Data protection",
           "after": "Information governance"
@@ -671,7 +670,7 @@
             "by default"
           ],
           "sourceVersion": "v1",
-          "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+          "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
           "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
           "before": "Data protection",
           "after": "Information governance"
@@ -695,7 +694,7 @@
             "(Type Ⅱ)"
           ],
           "sourceVersion": "v1",
-          "contextHash": "624841daed67d160ec9483f542516d10a8b22c2a91c22cfbde865b1722613328",
+          "contextHash": "ed49cfdbda8e0556b414a7435d35ce7d30d0e5f4fa00738e0882962fc29f26aa",
           "context": "SOC 2 (Type Ⅱ) Trust Services Principles",
           "before": "Download certificate",
           "after": "SOC 3"
@@ -754,7 +753,7 @@
             "Slack Enterprise Key Management (Slack EKM)"
           ],
           "sourceVersion": "v1",
-          "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+          "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
           "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
           "before": "Data protection",
           "after": "Information governance"
@@ -767,7 +766,7 @@
       "questionId": "q-residency",
       "status": "found",
       "answer": "yes",
-      "note": "Which plans include it, which regions are offered, and whether backups follow the same rule.",
+      "note": "Which plans include it, which regions are offered, which categories of data are covered, and whether backups follow the same rule.",
       "citations": [
         {
           "index": 0,
@@ -778,7 +777,7 @@
             "data at rest"
           ],
           "sourceVersion": "v1",
-          "contextHash": "32a55540c84769f6cfe26eae4850a204edee6fc828bc5d62b773b88c3d23a63c",
+          "contextHash": "f96dc54c09b8e6c2eb3b3a9412a4787ab3d80e9d5c80bb20146dd298e2bad239",
           "context": "Data residency for Slack lets organizations choose the country or region where they want to store their encrypted data at rest.",
           "before": "Data residency",
           "after": "Find out more on data residency"
@@ -812,10 +811,10 @@
             "AES-256"
           ],
           "sourceVersion": "v1",
-          "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+          "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
           "context": "All customer files are encrypted at rest with AES-256.",
-          "before": "Encryption",
-          "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher."
+          "before": "At rest",
+          "after": "In transit"
         }
       ]
     },
@@ -836,9 +835,9 @@
             "TLS 1.2 or higher"
           ],
           "sourceVersion": "v1",
-          "contextHash": "9bae7f3cb19fc40672975b254bb41be0cd223f55e2be8b7dae2f989b21b5af22",
+          "contextHash": "932af07f00ae63ddbd16d89b1417ec7c46b486d9db1de6b297526478950ff972",
           "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher.",
-          "before": "All customer files are encrypted at rest with AES-256.",
+          "before": "In transit",
           "after": "Backups"
         }
       ]
@@ -860,10 +859,10 @@
             "30 days"
           ],
           "sourceVersion": "v1",
-          "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+          "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
           "context": "Customer data backups are retained for 30 days.",
           "before": "Backups",
-          "after": "© 2025 Larkfield Docs. Fictional vendor for a demo."
+          "after": "Contact"
         },
         {
           "index": 1,
@@ -874,7 +873,7 @@
             "90 days"
           ],
           "sourceVersion": "v1",
-          "contextHash": "007ee686f5a3b8d8d283c30d03aece797def93ba3380074798bd77188c198683",
+          "contextHash": "dc822f14c3c1347d530ed0df68e96241956ce08fd203ecebb2081cb4cb138fba",
           "context": "7.2 Backups of Customer Data are retained for 90 days after creation and then deleted.",
           "before": "7. Deletion and retention",
           "after": "© 2025 Larkfield Docs. Fictional vendor for a demo."

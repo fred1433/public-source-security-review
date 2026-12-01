@@ -4,6 +4,10 @@ import { runs, type Run } from './review-rules';
 import { DecisionError, type Citation, type Decision, type Item, type Source, type Status } from './review.models';
 
 const REPO = 'https://github.com/fred1433/public-source-security-review';
+// The fix commit, opened on the ReviewService hunk (GitHub anchors a file diff by the sha-256 of its path).
+const FIX = `${REPO}/commit/e1827e6#diff-33984aa0d20648218b04e784fee43a84dadf9be73099edc203947c6da5cb65de`;
+// The GitHub Actions run of the commit this page was built from, filled in once it has passed.
+const CI_RUN = { url: `${REPO}/actions/workflows/ci.yml`, label: 'latest runs' };
 
 const STATUS: Record<Status, string> = {
   found: 'Public statement found',
@@ -11,6 +15,8 @@ const STATUS: Record<Status, string> = {
   not_found: 'Not found in reviewed sources',
   conflicting: 'Conflicting',
 };
+
+const UNSAVED = 'Shown on this screen only: this browser refused to save it, so it will be gone after a reload.';
 
 @Component({
   selector: 'app-root',
@@ -21,13 +27,16 @@ export class App {
   protected readonly view = this.store.view;
   protected readonly repo = REPO;
   protected readonly statusLabel = STATUS;
+  protected readonly statusOrder: Status[] = ['found', 'scope_unclear', 'not_found', 'conflicting'];
+  protected readonly fix = FIX;
+  protected readonly ciRun = CI_RUN;
 
   protected readonly vendorId = signal('atlassian');
   protected readonly questionId = signal('q-transit');
   protected readonly litTerm = signal<string | null>(null);
   protected readonly correcting = signal(false);
   protected readonly draft = signal('');
-  protected readonly notice = signal<{ kind: 'error' | 'info'; text: string } | null>(null);
+  protected readonly notice = signal<{ kind: 'error' | 'warn' | 'info'; text: string } | null>(null);
   protected readonly versionNote = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly justStamped = signal<string | null>(null);
@@ -49,8 +58,22 @@ export class App {
     return { source: s, next: next ?? null };
   });
 
+  /** The fictional vendor's transit answer, the one the source-change simulation is about. */
+  protected readonly simItem = computed(() => this.view()?.items.find((i) => i.proposalId === 'lark-transit'));
+
   constructor() {
-    this.store.load().catch((e) => this.notice.set({ kind: 'error', text: `The review could not load: ${String(e)}` }));
+    this.store.load().catch((e) => this.store.failure.set(`The review could not load (${String(e)}). Reload the page to try again.`));
+  }
+
+  /** Opens the fictional vendor on the transit question, where stored page versions can be loaded. */
+  trySimulation() {
+    this.pickVendor('larkfield');
+    this.pickQuestion('q-transit');
+    setTimeout(() => {
+      const el = document.getElementById('sim');
+      el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      el?.focus({ preventScroll: true });
+    });
   }
 
   question(id: string) { return this.view()?.questions.find((q) => q.id === id); }
@@ -107,9 +130,10 @@ export class App {
     this.busy.set(true);
     this.notice.set(null);
     try {
-      await this.store.decide(item, action, text);
+      const r = await this.store.decide(item, action, text);
       this.correcting.set(false);
       this.justStamped.set(item.proposalId);
+      if (!r.stored) this.notice.set({ kind: 'warn', text: UNSAVED });
     } catch (e) {
       this.notice.set({ kind: 'error', text: e instanceof DecisionError ? e.message : String(e) });
     } finally {
@@ -127,7 +151,7 @@ export class App {
       const passages = r.passagesChanged === 0
         ? 'Every quoted passage is unchanged, so no answer needs re-review.'
         : `${r.passagesChanged} quoted passage${r.passagesChanged > 1 ? 's' : ''} changed; ${r.answersFlagged} reviewed answer${r.answersFlagged === 1 ? '' : 's'} now need${r.answersFlagged === 1 ? 's' : ''} re-review.`;
-      this.versionNote.set(`Loaded ${r.label}. ${page} ${passages}`);
+      this.versionNote.set(`Loaded ${r.label}. ${page} ${passages}${r.stored ? '' : ` ${UNSAVED}`}`);
     } catch (e) {
       this.versionNote.set(e instanceof DecisionError ? e.message : String(e));
     } finally {

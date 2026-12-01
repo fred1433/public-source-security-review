@@ -6,37 +6,104 @@ export abstract class ReviewStore {
   readonly view = signal<Review | null>(null);
   readonly failure = signal<string | null>(null);
   abstract load(): Promise<void>;
-  abstract decide(item: Item, action: 'ACCEPT' | 'CORRECT', text: string | null): Promise<void>;
-  abstract loadVersion(sourceId: string, label: string): Promise<VersionResult>;
+  /** stored is false when the decision shows on screen but could not be kept (browser storage refused it). */
+  abstract decide(item: Item, action: 'ACCEPT' | 'CORRECT', text: string | null): Promise<{ stored: boolean }>;
+  abstract loadVersion(sourceId: string, label: string): Promise<VersionResult & { stored: boolean }>;
   abstract reset(): Promise<void>;
 }
 
+type SavedDecision = Decision & { proposalId: string };
 interface Saved {
-  decisions: (Decision & { proposalId: string })[];
+  decisions: SavedDecision[];
   answers: Record<string, { reviewState: Item['reviewState']; evidenceState: Item['evidenceState']; version: number; decisionId: number }>;
   loaded: Record<string, string[]>;
 }
 
 const KEY = 'public-source-review.v1';
+const empty = (): Saved => ({ decisions: [], answers: {}, loaded: {} });
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const REVIEW_STATES = ['NOT_REVIEWED', 'REVIEWED', 'NEEDS_RE_REVIEW'];
+const EVIDENCE_STATES = ['CURRENT', 'OUTDATED', 'NONE'];
+
+/**
+ * Whatever is in storage (another version of this page, a hand edit, null, {}) is read defensively:
+ * anything that does not fit the bundle is dropped rather than allowed to stop the page.
+ */
+export function sanitizeSaved(raw: unknown, bundle: Bundle): Saved {
+  if (!isRecord(raw)) return empty();
+  const proposals = new Set(bundle.proposals.map((p) => p.id));
+  const decisions = (Array.isArray(raw['decisions']) ? raw['decisions'] : []).filter((d): d is SavedDecision =>
+    isRecord(d) && typeof d['id'] === 'number' && typeof d['proposalId'] === 'string' && proposals.has(d['proposalId']) &&
+    (d['action'] === 'ACCEPT' || d['action'] === 'CORRECT') && typeof d['createdAt'] === 'string' && Array.isArray(d['basis']));
+  const ids = new Set(decisions.map((d) => d.id));
+  const answers: Saved['answers'] = {};
+  if (isRecord(raw['answers'])) {
+    for (const [id, a] of Object.entries(raw['answers'])) {
+      if (proposals.has(id) && isRecord(a) && typeof a['version'] === 'number' && typeof a['decisionId'] === 'number' && ids.has(a['decisionId']) &&
+          REVIEW_STATES.includes(a['reviewState'] as string) && EVIDENCE_STATES.includes(a['evidenceState'] as string)) {
+        answers[id] = a as Saved['answers'][string];
+      }
+    }
+  }
+  const loaded: Saved['loaded'] = {};
+  if (isRecord(raw['loaded'])) {
+    for (const src of bundle.sources) {
+      const labels = raw['loaded'][src.id];
+      if (!Array.isArray(labels)) continue;
+      const known = src.versions.map((v) => v.label).filter((l) => l !== 'v1');
+      const kept = known.filter((l) => labels.includes(l));
+      if (kept.length) loaded[src.id] = kept;
+    }
+  }
+  return { decisions, answers, loaded };
+}
 
 /** Public page: recorded data, decisions kept in this browser's storage. */
 @Injectable()
 export class StaticReviewStore extends ReviewStore {
   private bundle: Bundle | null = null;
-  private saved: Saved = { decisions: [], answers: {}, loaded: {} };
+  private saved: Saved = empty();
+  /** Set once a write failed: from then on, what is on screen is newer than storage, so storage is not re-read. */
+  private unsaved = false;
 
   async load() {
     const res = await fetch('review-data.json');
+    if (!res.ok) throw new Error(`review-data.json answered ${res.status}`);
     this.bundle = (await res.json()) as Bundle;
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) this.saved = JSON.parse(raw) as Saved;
-    } catch { /* storage blocked: the page still works, without memory */ }
+    this.saved = this.read() ?? empty();
+    // Another tab of this page wrote: show its decisions here too.
+    window.addEventListener('storage', (e) => {
+      if (e.key !== KEY && e.key !== null) return;
+      if (this.unsaved) return;
+      this.saved = this.read() ?? this.saved;
+      this.publish();
+    });
     this.publish();
   }
 
-  private persist() {
-    try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch { /* storage blocked */ }
+  /** The decisions in storage, or null when storage cannot be read at all. */
+  private read(): Saved | null {
+    let raw: string | null;
+    try { raw = localStorage.getItem(KEY); } catch { return null; }
+    if (raw === null) return empty();
+    try { return sanitizeSaved(JSON.parse(raw), this.bundle!); } catch { return empty(); }
+  }
+
+  /** Re-reads storage before a write, so a decision made in another tab is kept, not overwritten. */
+  private refresh() {
+    if (this.unsaved) return;
+    this.saved = this.read() ?? this.saved;
+  }
+
+  private persist(): boolean {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.saved));
+      this.unsaved = false;
+      return true;
+    } catch {
+      this.unsaved = true;
+      return false;
+    }
   }
 
   private currentPassages(p: Bundle['proposals'][number]) {
@@ -52,10 +119,8 @@ export class StaticReviewStore extends ReviewStore {
 
   private basis(p: Bundle['proposals'][number]): Map<number, string> {
     const a = this.saved.answers[p.id];
-    if (a) {
-      const d = this.saved.decisions.find((x) => x.id === a.decisionId)!;
-      return new Map(d.basis.map((x) => [x.citationIndex, x.contextHash]));
-    }
+    const d = a ? this.saved.decisions.find((x) => x.id === a.decisionId) : undefined;
+    if (d) return new Map(d.basis.map((x) => [x.citationIndex, x.contextHash]));
     return new Map(p.citations.map((c) => [c.index, c.contextHash]));
   }
 
@@ -95,9 +160,13 @@ export class StaticReviewStore extends ReviewStore {
   }
 
   async decide(item: Item, action: 'ACCEPT' | 'CORRECT', text: string | null) {
+    this.refresh();
     const p = this.bundle!.proposals.find((x) => x.id === item.proposalId)!;
-    const live = this.view()!.items.find((x) => x.proposalId === item.proposalId)!;
-    if (live.version !== item.version) throw new DecisionError(409, 'This answer changed since you opened it. Reload it and decide again.');
+    const liveVersion = this.saved.answers[p.id]?.version ?? 0;
+    if (liveVersion !== item.version) {
+      this.publish();
+      throw new DecisionError(409, 'This answer changed since you opened it, maybe in another tab. It now shows the latest; decide again.');
+    }
     const current = this.currentPassages(p);
     let answerText: string | null = null;
     if (action === 'ACCEPT') {
@@ -117,15 +186,20 @@ export class StaticReviewStore extends ReviewStore {
       evidenceState: current.length === 0 ? 'NONE' : current.every((c) => c.found) ? 'CURRENT' : 'OUTDATED',
       version: item.version + 1, decisionId: id,
     };
-    this.persist();
+    const stored = this.persist();
     this.publish();
+    return { stored };
   }
 
-  async loadVersion(sourceId: string, label: string): Promise<VersionResult> {
+  async loadVersion(sourceId: string, label: string) {
+    this.refresh();
     const b = this.bundle!;
     const src = b.sources.find((s) => s.id === sourceId)!;
     const loaded = (this.saved.loaded[sourceId] ??= []);
-    if (label === 'v1' || loaded.includes(label)) throw new DecisionError(409, `Version ${label} is already loaded.`);
+    if (label === 'v1' || loaded.includes(label)) {
+      this.publish();
+      throw new DecisionError(409, `Version ${label} is already loaded.`);
+    }
     const previous = src.versions.find((v) => v.label === (loaded[loaded.length - 1] ?? 'v1'))!;
     loaded.push(label);
     const next = src.versions.find((v) => v.label === label)!;
@@ -143,13 +217,14 @@ export class StaticReviewStore extends ReviewStore {
         a.version += 1;
       }
     }
-    this.persist();
+    const stored = this.persist();
     this.publish();
-    return { sourceId, label, pageHashChanged: next.pageHash !== previous.pageHash, passagesChanged: changed, passagesUnchanged: unchanged, answersFlagged: flagged };
+    return { sourceId, label, pageHashChanged: next.pageHash !== previous.pageHash, passagesChanged: changed, passagesUnchanged: unchanged, answersFlagged: flagged, stored };
   }
 
   async reset() {
-    this.saved = { decisions: [], answers: {}, loaded: {} };
+    this.saved = empty();
+    this.unsaved = false;
     try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
     this.publish();
   }
@@ -178,14 +253,15 @@ export class ApiReviewStore extends ReviewStore {
     } finally {
       await this.load();
     }
+    return { stored: true };
   }
 
-  async loadVersion(sourceId: string, label: string): Promise<VersionResult> {
+  async loadVersion(sourceId: string, label: string): Promise<VersionResult & { stored: boolean }> {
     const res = await fetch(`ingest/sources/${encodeURIComponent(sourceId)}/versions/${encodeURIComponent(label)}`, { method: 'POST' });
     const body = await res.json().catch(() => ({}));
     await this.load();
     if (!res.ok) throw new DecisionError(res.status, body.error ?? 'Loading the version failed.');
-    return body as VersionResult;
+    return { ...(body as VersionResult), stored: true };
   }
 
   async reset() { /* decisions live in MySQL; nothing to clear from the page */ }
