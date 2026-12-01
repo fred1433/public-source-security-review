@@ -1,0 +1,47 @@
+# Local run: docker compose up --build, then open http://127.0.0.1:8088/
+# Every published port is bound to 127.0.0.1. MySQL is not published at all.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: review
+      MYSQL_USER: review
+      MYSQL_PASSWORD: review
+      MYSQL_ROOT_PASSWORD: local-root-only
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ureview", "-preview"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  review-api:
+    build: ./review-api
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DB_URL: jdbc:mysql://mysql:3306/review
+      DB_USER: review
+      DB_PASSWORD: review
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-demo-service-token}
+      DEMO_RESET_ENABLED: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8081:8081"
+
+  ingest:
+    build: ./ingest
+    environment:
+      HOST: 0.0.0.0
+      REVIEW_API_URL: http://review-api:8081
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-local-demo-service-token}
+    depends_on:
+      - review-api
+
+  web:
+    build: ./web
+    depends_on:
+      - review-api
+      - ingest
+    ports:
+      - "127.0.0.1:8088:80"
