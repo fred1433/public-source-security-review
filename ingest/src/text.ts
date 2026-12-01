@@ -25,7 +25,8 @@ export function normalizeSpace(s: string): string {
 }
 
 export function htmlToLines(html: string): string[] {
-  let s = html.replace(/<!--[\s\S]*?-->/g, ' ');
+  // HTML source newlines are plain spaces to a reader: collapse them before blocks become lines.
+  let s = html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/\s+/g, ' ');
   for (const tag of SKIP) {
     s = s.replace(new RegExp(`<${tag}\\b[\\s\\S]*?</${tag}\\s*>`, 'gi'), '\n');
   }
