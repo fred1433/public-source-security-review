@@ -11,6 +11,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -50,8 +51,10 @@ public class ReviewService {
     /**
      * Records an analyst decision. Order matters: lock the answer row, replay a known idempotency key,
      * then refuse a decision made on a stale version (409).
+     * READ COMMITTED, not MySQL's default REPEATABLE READ: a twin request waiting on the row lock must see the
+     * decision its twin just committed. Under a snapshot it would miss it and answer 409 or 404 instead of replaying.
      */
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Views.DecisionResult decide(CurrentUser user, String proposalId, String action, String answerText,
                                        Integer expectedVersion, String idempotencyKey) {
         if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 80) {

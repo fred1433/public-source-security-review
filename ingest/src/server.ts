@@ -8,6 +8,8 @@ import { loadData } from './catalog.ts';
 import { buildReviewData, fixtureVersion } from './build.ts';
 
 const PORT = Number(process.env.PORT ?? 4000);
+// Loopback by default; the compose file sets HOST=0.0.0.0 inside the container only.
+const HOST = process.env.HOST ?? '127.0.0.1';
 const API = process.env.REVIEW_API_URL ?? 'http://localhost:8081';
 const TOKEN = process.env.SERVICE_TOKEN ?? '';
 if (!TOKEN) { console.error('SERVICE_TOKEN is required'); process.exit(1); }
@@ -52,5 +54,5 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`ingest listening on ${PORT}`));
+server.listen(PORT, HOST, () => console.log(`ingest listening on ${HOST}:${PORT}`));
 importWithRetry();

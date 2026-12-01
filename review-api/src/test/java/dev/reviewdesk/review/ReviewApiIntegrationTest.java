@@ -29,7 +29,7 @@ import tools.jackson.databind.node.ObjectNode;
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {"review.service-token=test-service-token", "review.demo-reset-enabled=true"})
+        properties = {"server.address=127.0.0.1", "review.service-token=test-service-token", "review.demo-reset-enabled=true"})
 class ReviewApiIntegrationTest {
 
     static final String A = "demo-analyst-a";
