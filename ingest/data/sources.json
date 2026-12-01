@@ -1,0 +1,85 @@
+{
+  "vendors": [
+    {
+      "id": "atlassian",
+      "name": "Atlassian",
+      "simulated": false
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "simulated": false
+    },
+    {
+      "id": "larkfield",
+      "name": "Larkfield Docs",
+      "simulated": true
+    }
+  ],
+  "sources": [
+    {
+      "id": "atl-measures",
+      "vendorId": "atlassian",
+      "kind": "live",
+      "url": "https://www.atlassian.com/legal/security-measures",
+      "title": "Atlassian’s Technical and Organisational Security Measures",
+      "service": "Products covered by Atlassian’s Security Measures"
+    },
+    {
+      "id": "atl-testing",
+      "vendorId": "atlassian",
+      "kind": "live",
+      "url": "https://www.atlassian.com/trust/security/security-testing",
+      "title": "Atlassian security testing",
+      "service": "Atlassian products in its security testing program"
+    },
+    {
+      "id": "slack-security",
+      "vendorId": "slack",
+      "kind": "live",
+      "url": "https://slack.com/trust/security",
+      "title": "Security, Encryption, and Compliance at Slack",
+      "service": "Slack"
+    },
+    {
+      "id": "lark-security",
+      "vendorId": "larkfield",
+      "kind": "fixture",
+      "url": "https://larkfield.example/security",
+      "title": "Larkfield Docs security overview",
+      "versions": [
+        {
+          "label": "v1",
+          "file": "larkfield/security.v1.html",
+          "change": "First capture"
+        },
+        {
+          "label": "v2",
+          "file": "larkfield/security.v2.html",
+          "change": "Footer year edited, nothing else"
+        },
+        {
+          "label": "v3",
+          "file": "larkfield/security.v3.html",
+          "change": "A qualifier added next to the cited transit sentence"
+        }
+      ],
+      "service": "Larkfield Docs (fictional)"
+    },
+    {
+      "id": "lark-dpa",
+      "vendorId": "larkfield",
+      "kind": "fixture",
+      "url": "https://larkfield.example/dpa",
+      "title": "Larkfield Docs data processing terms",
+      "versions": [
+        {
+          "label": "v1",
+          "file": "larkfield/dpa.v1.html",
+          "change": "First capture"
+        }
+      ],
+      "service": "Larkfield Docs (fictional)"
+    }
+  ]
+}

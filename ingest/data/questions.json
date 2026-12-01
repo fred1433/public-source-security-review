@@ -1,0 +1,12 @@
+[
+  { "id": "q-rest", "text": "Is customer data encrypted at rest?" },
+  { "id": "q-transit", "text": "Is customer data encrypted in transit?" },
+  { "id": "q-audit", "text": "Is there a current independent audit report, such as SOC 2 Type II, for this service?" },
+  { "id": "q-pentest", "text": "Is the service penetration-tested by an independent party at least once a year?" },
+  { "id": "q-bounty", "text": "Does the vendor run a public bug bounty or vulnerability disclosure program?" },
+  { "id": "q-incident", "text": "Does the vendor commit to notify customers of a security incident?" },
+  { "id": "q-backup", "text": "Are customer data backups taken, and how long are they kept?" },
+  { "id": "q-keys", "text": "Can the customer control its own encryption keys?" },
+  { "id": "q-residency", "text": "Can the customer choose the region where its data is stored?" },
+  { "id": "q-personnel", "text": "Are employees background-checked before hire?" }
+]

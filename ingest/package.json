@@ -1,0 +1,14 @@
+{
+  "name": "ingest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ingestion service: reads public security pages, pins recorded answer proposals to exact sentences, and hands them to the review API.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "test": "node --test test/",
+    "capture": "node src/capture.ts",
+    "bundle": "node src/bundle.ts",
+    "start": "node src/server.ts"
+  }
+}

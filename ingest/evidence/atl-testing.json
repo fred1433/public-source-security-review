@@ -1,0 +1,24 @@
+{
+  "sourceId": "atl-testing",
+  "url": "https://www.atlassian.com/trust/security/security-testing",
+  "capturedAt": "2026-12-01T12:57:01.253Z",
+  "pageHash": "bac3860fc82ac25fc2cae9e2148988f257e6fbcae8c12aa48b6656252704f5a4",
+  "documentDate": null,
+  "lineCount": 506,
+  "passages": [
+    {
+      "excerpt": "Atlassian engages independent third-party penetration testers to find security vulnerabilities in our products annually",
+      "context": "Atlassian engages independent third-party penetration testers to find security vulnerabilities in our products annually and supplement our internal security team on engagements requiring highly specialized skill sets.",
+      "contextHash": "7ec6b4a4b20e2e35b4fd73ebc39dba860790ff5367144f47fb3eb84d50ec1d94",
+      "before": "Third-party security researchers and penetration testers are a valuable extension of our team - if an Atlassian product has a vulnerability, it's in everyone’s interest - both ours and our customer's – to find and fix it as quickly as possible.",
+      "after": "Atlassian also incentivizes external researchers to identify vulnerabilities in our products via cash awards from our bug bounty program. With the help of external security researchers, we can scale our team far beyond traditional approaches."
+    },
+    {
+      "excerpt": "Our bug bounty program is hosted by Bugcrowd.",
+      "context": "Our bug bounty program is hosted by Bugcrowd. This program ensures that our products are constantly tested for security vulnerabilities.",
+      "contextHash": "c60ce325a1636d9e1ee5d2a3223e5b7d8c60f4bfaf9ce5d72e768e37024ccefd",
+      "before": "Bug bounty",
+      "after": "We believe the crowd of independent security researchers participating in our bug bounty contribute to an effective external security testing process because:"
+    }
+  ]
+}
