@@ -4,72 +4,72 @@
     "label": "v2",
     "change": "Footer year edited, nothing else",
     "capturedAt": null,
-    "pageHash": "ab1485151539d5ed729e5ce69be6eff12b989bd1e5c4fdc0e691be405340f51e",
+    "pageHash": "1e2873b07af694ea3f8b8cb78c08f0189eb3ee5b1aaa8986e3f254f6c0c6d213",
     "documentDate": null,
     "checks": [
       {
         "proposalId": "lark-rest",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+        "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
         "context": "All customer files are encrypted at rest with AES-256.",
-        "before": "Encryption",
-        "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher."
+        "before": "At rest",
+        "after": "In transit"
       },
       {
         "proposalId": "lark-transit",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "9bae7f3cb19fc40672975b254bb41be0cd223f55e2be8b7dae2f989b21b5af22",
+        "contextHash": "932af07f00ae63ddbd16d89b1417ec7c46b486d9db1de6b297526478950ff972",
         "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher.",
-        "before": "All customer files are encrypted at rest with AES-256.",
+        "before": "In transit",
         "after": "Backups"
       },
       {
         "proposalId": "lark-backup",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+        "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
         "context": "Customer data backups are retained for 30 days.",
         "before": "Backups",
-        "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+        "after": "Contact"
       }
     ]
   },
   {
     "sourceId": "lark-security",
     "label": "v3",
-    "change": "A qualifier added next to the cited transit sentence",
+    "change": "A qualifier added inside the quoted paragraph",
     "capturedAt": null,
-    "pageHash": "f3dc299cae725023e0d6cf1f5a24b9ff2c54dd03395b985fb80732101e32c7a1",
+    "pageHash": "d8c0d2eff4042c8625a446700ffc3ef947c2fd9fca354e330afb25dbc4f9c908",
     "documentDate": null,
     "checks": [
       {
         "proposalId": "lark-rest",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+        "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
         "context": "All customer files are encrypted at rest with AES-256.",
-        "before": "Encryption",
-        "after": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher. Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired."
+        "before": "At rest",
+        "after": "In transit"
       },
       {
         "proposalId": "lark-transit",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "e5390f1139439c2a1d13a3f6faf2276ffda26958c5b31f114dae685e270fa746",
+        "contextHash": "68009bd0e184aed89acdd88cd75dbea8bbb9d44906aa4d96a6fd86b11af05d38",
         "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher. Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired.",
-        "before": "All customer files are encrypted at rest with AES-256.",
+        "before": "In transit",
         "after": "Backups"
       },
       {
         "proposalId": "lark-backup",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+        "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
         "context": "Customer data backups are retained for 30 days.",
         "before": "Backups",
-        "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+        "after": "Contact"
       }
     ]
   },
@@ -78,17 +78,17 @@
     "label": "v4",
     "change": "Cited transit sentence removed (test only)",
     "capturedAt": null,
-    "pageHash": "8be7a72275695e950fccf1c0a61dc54fd8ec7fa83e85a0ca2c8422f909fca731",
+    "pageHash": "878df821a701ee005b619b8939d98ef432ac90f645a318ae117bcefabedb34b5",
     "documentDate": null,
     "checks": [
       {
         "proposalId": "lark-rest",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "2611cd3ed11850fdc9e3d0b049fc234a6229b26e2e806dc6ee0e9a142b91318c",
+        "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
         "context": "All customer files are encrypted at rest with AES-256.",
-        "before": "Encryption",
-        "after": "Data in transit is protected with modern encryption."
+        "before": "At rest",
+        "after": "In transit"
       },
       {
         "proposalId": "lark-transit",
@@ -103,10 +103,47 @@
         "proposalId": "lark-backup",
         "citationIndex": 0,
         "excerptFound": true,
-        "contextHash": "0e5db6c5f2ef9fc0217df1f70bbab5c4178430d04d5d7f05ee02744052ab6297",
+        "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
         "context": "Customer data backups are retained for 30 days.",
         "before": "Backups",
-        "after": "© 2026 Larkfield Docs. Fictional vendor for a demo."
+        "after": "Contact"
+      }
+    ]
+  },
+  {
+    "sourceId": "lark-security",
+    "label": "v5",
+    "change": "A qualifier added in the paragraph right after the quoted one (test only)",
+    "capturedAt": null,
+    "pageHash": "f8f037a3fa6db285196e6651788bd298efd2132811f15f994f312a8a3c37f2dc",
+    "documentDate": null,
+    "checks": [
+      {
+        "proposalId": "lark-rest",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "42db16ecd436f68ad5b6aadee0dd6d65ae6a5de2dd10a7389a6e7112220d718c",
+        "context": "All customer files are encrypted at rest with AES-256.",
+        "before": "At rest",
+        "after": "In transit"
+      },
+      {
+        "proposalId": "lark-transit",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "c125fa9a7b1ffd6e28679a4da4122f5c0d0deb128d362e02c9a3459698fc05f3",
+        "context": "Data in transit between the Larkfield apps and our servers is protected with TLS 1.2 or higher.",
+        "before": "In transit",
+        "after": "Connections from legacy desktop sync clients may still use TLS 1.0 until they are retired."
+      },
+      {
+        "proposalId": "lark-backup",
+        "citationIndex": 0,
+        "excerptFound": true,
+        "contextHash": "02b40fa8ede2615d5e963d1a8079d6ae266c3af0117aeda5628adaf765dddcd1",
+        "context": "Customer data backups are retained for 30 days.",
+        "before": "Backups",
+        "after": "Contact"
       }
     ]
   }

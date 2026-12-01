@@ -1,12 +1,17 @@
 package dev.reviewdesk.review.service;
 
 import dev.reviewdesk.review.web.CurrentUser;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HexFormat;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -49,8 +54,34 @@ public class ReviewService {
     }
 
     /**
-     * Records an analyst decision. Order matters: lock the answer row, replay a known idempotency key,
-     * then refuse a decision made on a stale version (409).
+     * What a request asks for. Two requests with the same key are the same request only if this matches:
+     * same proposal, same action, same written answer, made on the same answer version.
+     */
+    static String fingerprint(String proposalId, String action, String answerText, int expectedVersion) {
+        String text = "CORRECT".equals(action) && answerText != null ? answerText.strip() : "";
+        String joined = String.join("\u0000", proposalId, String.valueOf(action), text, Integer.toString(expectedVersion));
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(joined.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** A known key: the same request is replayed with the decision it recorded; another request under that key is refused. */
+    private Views.DecisionResult replayOrRefuse(String tenantId, String idempotencyKey, String fingerprint) {
+        record Known(long id, String fingerprint) {}
+        List<Known> known = jdbc.query("SELECT id, request_fingerprint FROM decisions WHERE tenant_id = ? AND idempotency_key = ?",
+                (rs, i) -> new Known(rs.getLong(1), rs.getString(2)), tenantId, idempotencyKey);
+        if (known.isEmpty()) return null;
+        if (!Objects.equals(known.get(0).fingerprint(), fingerprint)) {
+            throw new ApiException(422, "This Idempotency-Key was already used for a different request. Send a new key.");
+        }
+        return new Views.DecisionResult(decision(tenantId, known.get(0).id()), true);
+    }
+
+    /**
+     * Records an analyst decision. Order matters: lock the answer row, replay a known idempotency key
+     * (or refuse it if it was used for another request, 422), then refuse a decision made on a stale version (409).
      * READ COMMITTED, not MySQL's default REPEATABLE READ: a twin request waiting on the row lock must see the
      * decision its twin just committed. Under a snapshot it would miss it and answer 409 or 404 instead of replaying.
      */
@@ -65,11 +96,13 @@ public class ReviewService {
         if (found.isEmpty()) throw new ApiException(404, "No such question for this vendor.");
         ProposalRow proposal = found.get(0);
 
+        String fingerprint = fingerprint(proposalId, action, answerText, expectedVersion);
+
         ensureAnswer(user.tenantId(), proposalId);
         AnswerRow answer = lockAnswer(user.tenantId(), proposalId);
 
-        List<Long> known = jdbc.queryForList("SELECT id FROM decisions WHERE tenant_id = ? AND idempotency_key = ?", Long.class, user.tenantId(), idempotencyKey);
-        if (!known.isEmpty()) return new Views.DecisionResult(decision(user.tenantId(), known.get(0)), true);
+        Views.DecisionResult replay = replayOrRefuse(user.tenantId(), idempotencyKey, fingerprint);
+        if (replay != null) return replay;
 
         if (answer.version() != expectedVersion) {
             throw new ApiException(409, "This answer changed since you opened it. Reload it and decide again.", Map.of("currentVersion", answer.version()));
@@ -97,8 +130,8 @@ public class ReviewService {
             final String finalText = text;
             jdbc.update(con -> {
                 var ps = con.prepareStatement("""
-                        INSERT INTO decisions (tenant_id, proposal_id, action, answer_text, author_id, created_at, idempotency_key, answer_version)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", new String[] {"id"});
+                        INSERT INTO decisions (tenant_id, proposal_id, action, answer_text, author_id, created_at, idempotency_key, request_fingerprint, answer_version)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""", new String[] {"id"});
                 ps.setString(1, user.tenantId());
                 ps.setString(2, proposalId);
                 ps.setString(3, action);
@@ -106,11 +139,15 @@ public class ReviewService {
                 ps.setString(5, user.userId());
                 ps.setTimestamp(6, now());
                 ps.setString(7, idempotencyKey);
-                ps.setInt(8, answer.version());
+                ps.setString(8, fingerprint);
+                ps.setInt(9, answer.version());
                 return ps;
             }, keys);
             decisionId = keys.getKey().longValue();
         } catch (DuplicateKeyException e) {
+            // The same key, committed meanwhile by a request on another answer row (no shared lock). READ COMMITTED sees it.
+            Views.DecisionResult twin = replayOrRefuse(user.tenantId(), idempotencyKey, fingerprint);
+            if (twin != null) return twin;
             throw new ApiException(409, "This request was already recorded.");
         }
         for (Passages.Current c : current) {

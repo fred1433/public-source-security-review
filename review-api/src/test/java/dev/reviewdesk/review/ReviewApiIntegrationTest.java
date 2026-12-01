@@ -169,6 +169,52 @@ class ReviewApiIntegrationTest {
     }
 
     @Test
+    void aKeyReusedForAnotherRequestIsRefusedAndATrueRepeatGetsTheSameAnswer() throws Exception {
+        int v = item(A, TRANSIT).get("version").asInt();
+        String k = key();
+        Res first = decide(A, TRANSIT, "ACCEPT", null, v, k);
+        assertThat(first.status()).isEqualTo(201);
+
+        // Same key, another question: refused, and that question stays unreviewed.
+        Res otherQuestion = decide(A, "lark-rest", "ACCEPT", null, item(A, "lark-rest").get("version").asInt(), k);
+        assertThat(otherQuestion.status()).isEqualTo(422);
+        assertThat(item(A, "lark-rest").get("reviewState").asString()).isEqualTo("NOT_REVIEWED");
+
+        // Same key, same question, another body: refused, the first decision stands.
+        Res otherBody = decide(A, TRANSIT, "CORRECT", "Written under a reused key", v, k);
+        assertThat(otherBody.status()).isEqualTo(422);
+        assertThat(item(A, TRANSIT).get("decision").get("action").asString()).isEqualTo("ACCEPT");
+
+        // The true repeat answers with the decision first recorded, field for field.
+        Res repeat = decide(A, TRANSIT, "ACCEPT", null, v, k);
+        assertThat(repeat.status()).isEqualTo(200);
+        assertThat(repeat.headers().get("idempotent-replay")).containsExactly("true");
+        assertThat(repeat.body()).isEqualTo(first.body());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM decisions WHERE idempotency_key = ?", Integer.class, k)).isEqualTo(1);
+
+        // The same new key sent at once on two different questions: one is recorded, the other refused.
+        String k2 = key();
+        int w = item(A, "lark-rest").get("version").asInt();
+        int x = item(A, "lark-backup").get("version").asInt();
+        var f1 = CompletableFuture.supplyAsync(() -> unchecked(() -> decide(A, "lark-rest", "ACCEPT", null, w, k2)));
+        var f2 = CompletableFuture.supplyAsync(() -> unchecked(() -> decide(A, "lark-backup", "CORRECT", "Ninety days", x, k2)));
+        assertThat(List.of(f1.get().status(), f2.get().status())).containsExactlyInAnyOrder(201, 422);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM decisions WHERE idempotency_key = ?", Integer.class, k2)).isEqualTo(1);
+    }
+
+    @Test
+    void aQualifierAddedInTheNextParagraphSendsTheAnswerBackToReview() throws Exception {
+        decide(A, TRANSIT, "ACCEPT", null, item(A, TRANSIT).get("version").asInt(), key());
+        Res loaded = call("POST", "/internal/source-versions", null, SERVICE, version("v5"), null);
+        assertThat(loaded.status()).isEqualTo(200);
+        assertThat(loaded.body().get("answersFlagged").asInt()).isEqualTo(1);
+        JsonNode after = item(A, TRANSIT);
+        assertThat(after.get("reviewState").asString()).isEqualTo("NEEDS_RE_REVIEW");
+        assertThat(after.get("citations").get(0).get("current").get("after").asString()).contains("legacy desktop sync clients");
+        assertThat(item(A, "lark-rest").get("evidenceState").asString()).isEqualTo("CURRENT");
+    }
+
+    @Test
     void anotherTenantCanNeitherReadNorChangeTheseDecisions() throws Exception {
         Res mine = decide(A, TRANSIT, "CORRECT", "Tenant A wording", item(A, TRANSIT).get("version").asInt(), key());
         long id = mine.body().get("id").asLong();
