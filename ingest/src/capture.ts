@@ -27,7 +27,7 @@ const linesFor = (id: string) => {
   if (src?.kind === 'fixture') return src.versions?.[0] ? fixtureLines(src.versions[0].file) : undefined;
   return captured.get(id)?.lines;
 };
-const problems = validateAll(recorded.proposals, { vendors, sources, questionIds: questions.map((q) => q.id), linesFor });
+const problems = validateAll(recorded.proposals, { vendors, sources, questions, linesFor });
 if (problems.size) {
   for (const [id, errs] of problems) console.error(`REFUSED ${id}: ${errs.join('; ')}`);
   process.exit(1);

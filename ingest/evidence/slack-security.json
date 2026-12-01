@@ -9,21 +9,21 @@
     {
       "excerpt": "We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
       "context": "In Slack, customer data is encrypted at rest and in transit by default. We protect your data with tools like Slack Enterprise Key Management (Slack EKM), audit logs and native data loss prevention (DLP) as well as support for third party DLP providers.",
-      "contextHash": "9956defa9c45d09f7cc15ec1640697e7a48b06092c6eda7ce74d015570390a66",
+      "contextHash": "ec1ec13246e2126f0a05058c30b0d1f55afb8dfc10df7872a83e522a21165d4e",
       "before": "Data protection",
       "after": "Information governance"
     },
     {
       "excerpt": "SOC 2 (Type Ⅱ) Trust Services Principles",
       "context": "SOC 2 (Type Ⅱ) Trust Services Principles",
-      "contextHash": "624841daed67d160ec9483f542516d10a8b22c2a91c22cfbde865b1722613328",
+      "contextHash": "ed49cfdbda8e0556b414a7435d35ce7d30d0e5f4fa00738e0882962fc29f26aa",
       "before": "Download certificate",
       "after": "SOC 3"
     },
     {
       "excerpt": "Data residency for Slack lets organizations choose the country or region where they want to store their encrypted data at rest.",
       "context": "Data residency for Slack lets organizations choose the country or region where they want to store their encrypted data at rest.",
-      "contextHash": "32a55540c84769f6cfe26eae4850a204edee6fc828bc5d62b773b88c3d23a63c",
+      "contextHash": "f96dc54c09b8e6c2eb3b3a9412a4787ab3d80e9d5c80bb20146dd298e2bad239",
       "before": "Data residency",
       "after": "Find out more on data residency"
     }

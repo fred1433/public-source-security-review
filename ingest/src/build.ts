@@ -3,7 +3,7 @@
 // service (import into the review API). Refuses to build if any proposal fails the gate.
 
 import { loadData, fixtureLines, evidenceFor, type SourceDef } from './catalog.ts';
-import { locate, pageHash } from './evidence.ts';
+import { locate, pageHash, passageHash } from './evidence.ts';
 import { validateAll, type Proposal } from './validate.ts';
 
 export interface Check {
@@ -45,7 +45,7 @@ export function buildReviewData() {
     return evidenceFor(sourceId)?.passages.map((x) => x.context);
   };
 
-  const problems = validateAll(proposals, { vendors, sources, questionIds: questions.map((q) => q.id), linesFor });
+  const problems = validateAll(proposals, { vendors, sources, questions, linesFor });
   if (problems.size > 0) {
     const text = [...problems].map(([id, errs]) => `${id}: ${errs.join('; ')}`).join('\n');
     throw new Error(`Recorded proposals refused by the gate:\n${text}`);
@@ -59,10 +59,16 @@ export function buildReviewData() {
     } else {
       const ev = evidenceFor(src.id);
       if (!ev) throw new Error(`No evidence captured for ${src.id}; run npm run capture`);
+      // Only the cited passages of a live page are kept, so their neighbours come from the evidence file,
+      // and the hash stored there must be the hash of what it stores.
+      for (const x of ev.passages) {
+        if (x.contextHash !== passageHash(x.before, x.context, x.after)) throw new Error(`Evidence for ${src.id} does not hash what it stores: ${x.excerpt}`);
+      }
       versions = [{ label: 'v1', change: 'Captured', capturedAt: ev.capturedAt, pageHash: ev.pageHash, documentDate: ev.documentDate,
         checks: checksFor(ev.passages.map((x) => x.context), proposals, src.id).map((c) => {
           const passage = ev.passages.find((x) => x.context === c.context);
-          return { ...c, before: passage?.before ?? null, after: passage?.after ?? null };
+          if (!c.excerptFound || !passage) return c;
+          return { ...c, contextHash: passage.contextHash, before: passage.before, after: passage.after };
         }) }];
     }
     return { id: src.id, vendorId: src.vendorId, url: src.url, title: src.title, service: src.service, simulated: vendor.simulated, versions };
@@ -81,7 +87,7 @@ export function buildReviewData() {
   return {
     recordedOn: recorded.recordedOn,
     drafter: recorded.drafter,
-    questions: questions.map((q, i) => ({ ...q, order: i + 1 })),
+    questions: questions.map((q, i) => ({ id: q.id, text: q.text, order: i + 1 })),
     vendors,
     sources: sourceOut,
     proposals: proposalOut,

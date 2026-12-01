@@ -6,7 +6,7 @@
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test \"test/**/*.test.ts\"",
     "capture": "node src/capture.ts",
     "bundle": "node src/bundle.ts",
     "start": "node src/server.ts"

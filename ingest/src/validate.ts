@@ -2,6 +2,9 @@
 // sentences it claims are on the page, words of those sentences as scope, and a short note.
 // Everything shown as fact (vendor, service, URL, dates, hashes) is written by code, and
 // every sentence and scope word the model picked must be found here, word for word.
+// Beyond the words, the gate checks what can be checked without judgement: the quoted sentence
+// speaks to the question's topic, and a "no" rests on a sentence that says no. Whether the
+// sentence truly supports the answer stays the analyst's call.
 
 import { locate } from './evidence.ts';
 import { normalizeSpace } from './text.ts';
@@ -15,10 +18,12 @@ export interface Proposal {
 export interface Vendor { id: string; name: string; simulated: boolean }
 export interface Source { id: string; vendorId: string; kind: 'live' | 'fixture'; url: string; title: string; service: string }
 
+export interface Question { id: string; text: string; topic: string[] }
+
 export interface Catalog {
   vendors: Vendor[];
   sources: Source[];
-  questionIds: string[];
+  questions: Question[];
   /** Text lines of the captured page a citation is checked against. */
   linesFor: (sourceId: string) => string[] | undefined;
 }
@@ -26,7 +31,12 @@ export interface Catalog {
 const STATUSES: Status[] = ['found', 'scope_unclear', 'not_found', 'conflicting'];
 // Capitalised words a note may use mid-sentence. Anything else capitalised reads as a name.
 const NOTE_ALLOWED_CAPS = new Set<string>();
-const NUMBER_WORDS = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|dozen)\b/i;
+const NUMBER_WORDS = /\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundreds?|thousands?|millions?|billions?|dozens?|once|twice|half|single|double|triple|first|third|fourth|fifth)\b/i;
+// A note opens with one of these words. Any other opening word could be a name, which only code may write.
+const NOTE_OPENERS = new Set(['a', 'an', 'the', 'who', 'what', 'which', 'whether', 'how', 'when', 'where', 'why', 'that', 'this',
+  'these', 'those', 'it', 'its', 'absence', 'traffic', 'both', 'neither', 'either', 'each', 'any', 'no', 'not', 'only', 'if']);
+// Words that make a sentence say no. A "no" answer needs one of them in a quoted sentence.
+const NEGATION = /\b(not|no|never|none|cannot|can't|don't|doesn't|isn't|aren't|won't|neither|nor|unencrypted)\b/i;
 
 export function noteProblems(note: unknown, vendorNames: string[]): string[] {
   if (typeof note !== 'string' || normalizeSpace(note).length < 8) return ['note is missing'];
@@ -36,11 +46,12 @@ export function noteProblems(note: unknown, vendorNames: string[]): string[] {
   for (const name of vendorNames) {
     if (note.toLowerCase().includes(name.toLowerCase())) out.push(`note names "${name}"; names must come from code`);
   }
-  // Mid-sentence capitalised words are treated as names.
+  // Mid-sentence capitalised words are treated as names; a sentence must open with a common word.
   for (const sentence of note.split(/(?<=[.!?:])\s+/)) {
-    const words = sentence.split(/\s+/).slice(1);
-    for (const w of words) {
-      const bare = w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+    const all = sentence.split(/\s+/).map((w) => w.replace(/^[^\p{L}]+|[^\p{L}']+$/gu, ''));
+    const opener = all[0] ?? '';
+    if (opener && !NOTE_OPENERS.has(opener.toLowerCase())) out.push(`note opens a sentence with "${opener}", which could be a name; open with a common word`);
+    for (const bare of all.slice(1)) {
       if (bare && /^\p{Lu}/u.test(bare) && !NOTE_ALLOWED_CAPS.has(bare)) out.push(`note contains the name-like word "${bare}"`);
     }
   }
@@ -51,7 +62,8 @@ export function validateProposal(p: Proposal, cat: Catalog): string[] {
   const errs: string[] = [];
   const vendor = cat.vendors.find((v) => v.id === p.vendorId);
   if (!vendor) errs.push(`unknown vendor ${p.vendorId}`);
-  if (!cat.questionIds.includes(p.questionId)) errs.push(`unknown question ${p.questionId}`);
+  const question = cat.questions.find((q) => q.id === p.questionId);
+  if (!question) errs.push(`unknown question ${p.questionId}`);
   if (!STATUSES.includes(p.status)) errs.push(`unknown status ${p.status}`);
   const cits = Array.isArray(p.citations) ? p.citations : [];
 
@@ -83,6 +95,20 @@ export function validateProposal(p: Proposal, cat: Catalog): string[] {
       if (!excerpt.includes(normalizeSpace(term))) errs.push(`${where}: scope "${term}" is not in the quoted sentence`);
     }
   });
+
+  // The quoted sentence must speak to the question, and for a found statement so must the scope shown as
+  // "as far as the sentence goes". A true sentence about another topic is the easiest wrong citation to miss.
+  const onTopic = (text: string) => question?.topic.some((t) => text.toLowerCase().includes(t.toLowerCase())) ?? false;
+  if (question && cits.length > 0 && !cits.some((c) => onTopic(c.excerpt ?? ''))) {
+    errs.push(`no quoted sentence speaks to the question (${question.topic.join(', ')})`);
+  }
+  if (question && p.status === 'found' && cits.length > 0 && !cits.some((c) => (c.scopeTerms ?? []).some(onTopic))) {
+    errs.push(`no scope word speaks to the question (${question.topic.join(', ')})`);
+  }
+  // The answer's direction. A "no" resting on sentences that only say yes is a flipped answer.
+  if (p.status === 'found' && p.answer === 'no' && !cits.some((c) => NEGATION.test(c.excerpt ?? ''))) {
+    errs.push('a "no" needs a quoted sentence that says no');
+  }
 
   for (const n of noteProblems(p.note, cat.vendors.map((v) => v.name))) errs.push(n);
   return errs;

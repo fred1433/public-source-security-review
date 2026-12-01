@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { htmlToLines } from './text.ts';
-import type { Proposal, Vendor, Source } from './validate.ts';
+import type { Proposal, Vendor, Source, Question } from './validate.ts';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -17,7 +17,7 @@ export interface EvidenceFile {
 
 export function loadData() {
   const { vendors, sources } = readJson('data/sources.json') as { vendors: Vendor[]; sources: SourceDef[] };
-  const questions = readJson('data/questions.json') as { id: string; text: string }[];
+  const questions = readJson('data/questions.json') as Question[];
   const recorded = readJson('data/proposals.recorded.json') as { recordedOn: string; drafter: string; proposals: Proposal[] };
   return { vendors, sources, questions, recorded };
 }

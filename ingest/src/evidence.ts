@@ -9,12 +9,22 @@ export function pageHash(lines: string[]): string {
   return sha256(lines.join('\n'));
 }
 
+/**
+ * The unit of evidence an analyst reads: the line before, the line(s) holding the quoted sentence, and the line after.
+ * Its hash is what a later page version is compared on, so a qualifier added in the quoted paragraph or in the
+ * paragraph right next to it sends a reviewed answer back to review, while an edit elsewhere on the page does not.
+ */
+export function passageHash(before: string | null, context: string, after: string | null): string {
+  return sha256([before ?? '', context, after ?? ''].join('\n'));
+}
+
 export interface Located {
   found: true;
   firstLine: number;
   lastLine: number;
-  /** The line(s) that contain the excerpt: the passage whose change forces a re-review. */
+  /** The line(s) that contain the excerpt. */
   context: string;
+  /** passageHash of the line before, the context and the line after. */
   contextHash: string;
   before: string | null;
   after: string | null;
@@ -44,13 +54,7 @@ export function locate(lines: string[], excerpt: string): Located | { found: fal
   const firstLine = lineOf(at);
   const lastLine = lineOf(end);
   const context = lines.slice(firstLine, lastLine + 1).join(' ');
-  return {
-    found: true,
-    firstLine,
-    lastLine,
-    context,
-    contextHash: sha256(context),
-    before: firstLine > 0 ? lines[firstLine - 1] : null,
-    after: lastLine < lines.length - 1 ? lines[lastLine + 1] : null,
-  };
+  const before = firstLine > 0 ? lines[firstLine - 1] : null;
+  const after = lastLine < lines.length - 1 ? lines[lastLine + 1] : null;
+  return { found: true, firstLine, lastLine, context, contextHash: passageHash(before, context, after), before, after };
 }

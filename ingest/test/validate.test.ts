@@ -8,7 +8,7 @@ import { buildReviewData } from '../src/build.ts';
 
 const { vendors, sources, questions, recorded } = loadData();
 const catalog: Catalog = {
-  vendors, sources, questionIds: questions.map((q) => q.id),
+  vendors, sources, questions,
   linesFor: (id) => {
     const s = sources.find((x) => x.id === id);
     if (s?.kind === 'fixture') return fixtureLines(s.versions![0].file);
@@ -94,6 +94,42 @@ test('a found answer without a sentence, or a not-found with one, is refused', (
   const b = byId('atl-keys');
   b.citations = [{ sourceId: 'atl-measures', excerpt: 'encryption of Customer Data at rest using AES-256', scopeTerms: ['at rest'] }];
   refused(b, /not found cannot quote a sentence/);
+});
+
+test('a yes flipped to no on the same sentence is refused (the sentence says yes)', () => {
+  const p = byId('atl-transit');
+  p.answer = 'no';
+  refused(p, /a "no" needs a quoted sentence that says no/);
+});
+
+test('a no that rests on a sentence saying no passes the direction check', () => {
+  const lines = ['Customer-managed encryption keys are not supported at this time.'];
+  const cat: Catalog = { ...catalog, linesFor: (id) => (id === 'atl-measures' ? lines : catalog.linesFor(id)) };
+  const p = byId('atl-keys');
+  Object.assign(p, { status: 'found', answer: 'no', citations: [{ sourceId: 'atl-measures', excerpt: lines[0], scopeTerms: ['Customer-managed encryption keys'] }] });
+  assert.deepEqual(validateProposal(p, cat), []);
+});
+
+test('a true sentence about another topic is refused (the at-rest sentence quoted for transit)', () => {
+  const p = byId('slack-transit');
+  p.citations = [{ sourceId: 'slack-security', excerpt: 'Data residency for Slack lets organizations choose the country or region where they want to store their encrypted data at rest.', scopeTerms: ['data at rest'] }];
+  refused(p, /no quoted sentence speaks to the question/);
+});
+
+test('a found answer whose scope words miss the question is refused', () => {
+  const p = byId('atl-transit');
+  p.citations[0].scopeTerms = ['Perfect Forward Secrecy (PFS)'];
+  refused(p, /no scope word speaks to the question/);
+});
+
+test('a note that opens with a name or says zero is refused', () => {
+  const p = byId('atl-transit');
+  p.note = 'Google provides zero guarantees.';
+  refused(p, /opens a sentence with "Google"/);
+  refused(p, /note contains a number/);
+  p.note = 'Keys rotate. Okta holds them.';
+  refused(p, /opens a sentence with "Keys"/);
+  refused(p, /opens a sentence with "Okta"/);
 });
 
 test('scope unclear cannot carry a yes', () => {

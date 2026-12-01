@@ -23,7 +23,7 @@
       "kind": "live",
       "url": "https://www.atlassian.com/legal/security-measures",
       "title": "Atlassian’s Technical and Organisational Security Measures",
-      "service": "Products covered by Atlassian’s Security Measures"
+      "service": "Atlassian’s Security Measures; which products they apply to was not verified"
     },
     {
       "id": "atl-testing",
@@ -31,7 +31,7 @@
       "kind": "live",
       "url": "https://www.atlassian.com/trust/security/security-testing",
       "title": "Atlassian security testing",
-      "service": "Atlassian products in its security testing program"
+      "service": "Atlassian’s security testing program; which products it covers was not verified"
     },
     {
       "id": "slack-security",
@@ -61,7 +61,7 @@
         {
           "label": "v3",
           "file": "larkfield/security.v3.html",
-          "change": "A qualifier added next to the cited transit sentence"
+          "change": "A qualifier added inside the quoted paragraph"
         }
       ],
       "service": "Larkfield Docs (fictional)"

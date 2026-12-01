@@ -15,8 +15,10 @@ write(join(ROOT, '..', 'review-api', 'src', 'test', 'resources', 'review-data.js
 // Later versions of the fictional page, as the service would send them, plus one only the tests use.
 const { sources, recorded } = loadData();
 const lark = sources.find((s) => s.id === 'lark-security')!;
-const testOnly = { ...lark, versions: [...(lark.versions ?? []), { label: 'v4', file: 'larkfield/security.v4-sentence-removed.html', change: 'Cited transit sentence removed (test only)' }] };
-const versions = ['v2', 'v3', 'v4'].map((label) => ({ sourceId: lark.id, ...fixtureVersion(testOnly, label, recorded.proposals)! }));
+const testOnly = { ...lark, versions: [...(lark.versions ?? []),
+  { label: 'v4', file: 'larkfield/security.v4-sentence-removed.html', change: 'Cited transit sentence removed (test only)' },
+  { label: 'v5', file: 'larkfield/security.v5-qualifier-next-paragraph.html', change: 'A qualifier added in the paragraph right after the quoted one (test only)' }] };
+const versions = ['v2', 'v3', 'v4', 'v5'].map((label) => ({ sourceId: lark.id, ...fixtureVersion(testOnly, label, recorded.proposals)! }));
 write(join(ROOT, '..', 'review-api', 'src', 'test', 'resources', 'lark-security-versions.json'), JSON.stringify(versions, null, 2) + '\n');
 
 console.log(`${data.proposals.length} proposals, ${data.sources.length} sources written for web and review-api tests`);

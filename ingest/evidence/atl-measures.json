@@ -9,42 +9,42 @@
     {
       "excerpt": "in transit using Transport Layer Security (TLS) 1.2+ with Perfect Forward Secrecy (PFS) across public networks",
       "context": "18.2. encryption of Customer Data at rest using AES-256 and in transit using Transport Layer Security (TLS) 1.2+ with Perfect Forward Secrecy (PFS) across public networks;",
-      "contextHash": "3acd242ba5082afcb7889b27ec5820be7fc64e33e167f5c1777d26090a18ba6d",
+      "contextHash": "4f89608c18de505f2ba1298016f8433e27439041446a75dffccf29f80cf607b5",
       "before": "18.1. cryptographic mechanisms to safeguard sensitive information stored and transmitted over networks, including public internet, using reliable and secure encryption technologies;",
       "after": "18.3. zone restrictions and environment separation limiting connectivity between production and non-production environments;"
     },
     {
       "excerpt": "ongoing verification of compliance against relevant standards and regulations, e.g. ISO 27001 or SOC 2;",
       "context": "4.5. ongoing verification of compliance against relevant standards and regulations, e.g. ISO 27001 or SOC 2;",
-      "contextHash": "a48335307c74fa072da8d275782019a642ea4e554d2caffa16ebaeadd8253bf0",
+      "contextHash": "9d2eebb760bfae7ffa6418bcda7f45edb22c2ab85232d9e634ff219cf18205a7",
       "before": "4.4. internal and independent external audits conducting annual evaluations of legal and contractual requirements, as well as effectiveness of controls and processes to validate compliance;",
       "after": "4.6. systematically addressing any nonconformities found through audit findings taking into account the root-cause analysis, severity rating, and corrective actions;"
     },
     {
       "excerpt": "annual penetration testing on Cloud and Software Products",
       "context": "4.7. annual penetration testing on Cloud and Software Products and proactive bug bounty programs for the detection and mitigation of vulnerabilities;",
-      "contextHash": "a32ee87c31f5f793e8ff302bacf5d3a132b5697eaef274096b1801298c933498",
+      "contextHash": "b14bce04763ac8806e322e362676e59072e830c9f16d50dd6f386ff7dd49edca",
       "before": "4.6. systematically addressing any nonconformities found through audit findings taking into account the root-cause analysis, severity rating, and corrective actions;",
       "after": "4.8. continuous vulnerability scanning consistent with commonly-accepted standards and practices for security testing with subsequent remediation of identified vulnerabilities based on the Common Vulnerability Scoring System (CVSS) in line with Atlassian's Security Bugfix Policy;"
     },
     {
       "excerpt": "commitment to Customer notification of the Security Incident without undue delay as set forth in Atlassian’s Data Processing Addendum",
       "context": "8.9. commitment to Customer notification of the Security Incident without undue delay as set forth in Atlassian’s Data Processing Addendum, including the obligation to promptly assist the Customer with necessary information for compliance with Applicable Data Protection Laws.",
-      "contextHash": "d8c104ed32d0d1f5b7701928ffa4c3ab4e270592a17cd519a37ecbf293e79bf6",
+      "contextHash": "d0f9c1101e62dd8d024c384fd570402835aea326524f7876e74b38c8cafb34fc",
       "before": "8.8. the ability for Customer to report incidents, vulnerabilities, bugs, and issues, ensuring prompt attention to concerns related to system defects, availability, security, and confidentiality;",
       "after": "9. Maintenance"
     },
     {
       "excerpt": "resilience controls, such as daily backups, annual restoration testing, and alternative cloud infrastructure storage sites",
       "context": "6.5. reinforcing business operations through resilience controls, such as daily backups, annual restoration testing, and alternative cloud infrastructure storage sites;",
-      "contextHash": "256473da261e053f4a7eef3bf422ab0dd271084bb6aa208372ddd0b3d7c0abca",
+      "contextHash": "881c2afeaefc8549af44cd3a71d883009cf0dc819c460489eeb62324b613364f",
       "before": "6.4. geographic diversity as a result of our global workforce and cloud infrastructure;",
       "after": "6.6. a resilience framework and procedures for response and remediation of cybersecurity events in order to maintain business continuity;"
     },
     {
       "excerpt": "pre-hire background checks, including criminal record inquiries, for all in-scope employees",
       "context": "14.1. pre-hire background checks, including criminal record inquiries, for all in-scope employees, with heightened reviews performed for senior executive and accounting roles to the extent permissible under applicable local laws;",
-      "contextHash": "28618a3a37c7ce8f0dfd8216a992b5794c7998a7e1b98d332340d89b8a367309",
+      "contextHash": "5996bb3761cad66d87ade3ba4f4179afd8e8a3dd7e7240b6258f1cfc83bc0fa5",
       "before": "Atlassian maintains a comprehensive set of formal policies, controls and practices for the security of all Atlassian’s employees who have access to Customer Data and Customer Materials, which includes:",
       "after": "14.2. an onboarding process that includes in-scope employees’ execution of confidentiality agreements, employment contracts, and acknowledgement of applicable policies and codes of conduct;"
     }
