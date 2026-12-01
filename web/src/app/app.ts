@@ -6,8 +6,8 @@ import { DecisionError, type Citation, type Decision, type Item, type Source, ty
 const REPO = 'https://github.com/fred1433/public-source-security-review';
 // The fix commit, opened on the ReviewService hunk (GitHub anchors a file diff by the sha-256 of its path).
 const FIX = `${REPO}/commit/e1827e6#diff-33984aa0d20648218b04e784fee43a84dadf9be73099edc203947c6da5cb65de`;
-// The GitHub Actions run of the commit this page was built from, filled in once it has passed.
-const CI_RUN = { url: `${REPO}/actions/workflows/ci.yml`, label: 'latest runs' };
+// A GitHub Actions run that passed, on the commit before the one that added this link.
+const CI_RUN = { url: `${REPO}/actions/runs/46669028093`, label: 'passed on commit 56455d1, 1 Dec 2026' };
 
 const STATUS: Record<Status, string> = {
   found: 'Public statement found',

@@ -52,7 +52,10 @@ jobs:
         run: npm ci --no-audit --no-fund && npx ng build
       - name: Install Playwright
         working-directory: e2e
-        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        run: |
+          npm ci --no-audit --no-fund
+          # The runner's package mirror sometimes drops a download: try three times.
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; sleep 15; done; exit 1
       - name: Serve the build on 127.0.0.1:8791
         run: |
           python3 -m http.server --bind 127.0.0.1 8791 --directory web/dist/web/browser > /tmp/http.log 2>&1 &
@@ -83,7 +86,10 @@ jobs:
           exit 1
       - name: Install Playwright
         working-directory: e2e
-        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+        run: |
+          npm ci --no-audit --no-fund
+          # The runner's package mirror sometimes drops a download: try three times.
+          for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; sleep 15; done; exit 1
       - name: Playwright against the API
         working-directory: e2e
         env:
